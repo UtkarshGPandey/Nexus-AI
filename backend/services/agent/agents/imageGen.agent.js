@@ -15,12 +15,10 @@ await checkAgentLimit(
     "image"
   );
  await deductCredits(
-
-        state.userId,
-
-        "image"
-
-    );
+    state.userId,
+    "image",
+    { email: state.userEmail }
+);
 
 
     const llm =

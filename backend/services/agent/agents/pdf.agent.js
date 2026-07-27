@@ -14,12 +14,10 @@ await checkAgentLimit(
     "pdf"
   );
  await deductCredits(
-
-        state.userId,
-
-        "pdf"
-
-    );  
+    state.userId,
+    "pdf",
+    { email: state.userEmail }
+);
     const llm =
       getModel("pdf");
 

@@ -7,7 +7,7 @@ import { searchTool } from "../utils/tavily.js";
 export const searchAgent = async (state) => {
   try {
     await checkAgentLimit(state.userId, "search");
-    await deductCredits(state.userId, "search");
+    await deductCredits(state.userId, "search", { email: state.userEmail });
 
     const results = await searchTool.invoke({
       query: state.prompt

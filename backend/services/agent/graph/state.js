@@ -9,11 +9,14 @@ Annotation.Root({
  conversationId:
  Annotation(),
 
- userId:
- Annotation(),
+  userId:
+  Annotation(),
 
- agent:
- Annotation(),
+  userEmail:
+  Annotation(),
+
+  agent:
+  Annotation(),
 
  response:
  Annotation(),

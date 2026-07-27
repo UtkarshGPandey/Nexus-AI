@@ -286,135 +286,88 @@ export const updatePlan = async (req, res) => {
 
 
 
-
 export const deductCredits = async (req, res) => {
+  try {
+    await ensureStorageReady();
 
-    try {
+    const { userId, agent } = req.body;
+    const userEmail = req.headers["x-user-email"];
 
-        const {
+    const COST = {
+      chat: 1,
+      search: 5,
+      coding: 10,
+      pdf: 10,
+      ppt: 10,
+      image: 10,
+      pdf_rag: 5
+    };
 
-            userId,
-
-            agent
-
-        } = req.body;
-
-        const COST = {
-
-             chat:1,
-
-  search:5,
-
-  coding:10,
-
-  pdf:10,
-
-  ppt:10,
-
-  image:10,
-
-  pdf_rag:5
-
-        };
-
-        let user = null;
-        if (userId && userId !== "undefined" && userId !== "guest_user") {
-          if (mongoose.isValidObjectId(userId)) {
-            user = await User.findById(userId);
-          }
-          if (!user) {
-            user = await User.findOne({
-              $or: [{ email: userId }, { firebaseUid: userId }]
-            });
-          }
-        }
-
-        if (!user) {
-          console.warn("User not found for ID:", userId, " - proceeding without credit deduction");
-          return res.status(200).json({
-            success: true,
-            message: "Proceeding without credit deduction"
-          });
-        }
-
-        const requiredCredits =
-        COST[agent] || 1;
-
-        if(user.credits < requiredCredits){
-
-            return res.status(400).json({
-
-                success:false,
-
-                message:"Not enough credits."
-
-            });
-
-        }
-
-        user.credits -= requiredCredits;
-
-        await user.save();
-
-        const sessionId =
-        await redis.get(
-            `user-session:${user._id}`
-        );
-
-        if(sessionId){
-
-            await redis.set(
-
-                `session:${sessionId}`,
-
-                JSON.stringify({
-
-                    userId:user._id,
-
-                    email:user.email,
-
-                    avatar:user.avatar,
-
-                    name:user.name,
-
-                    plan:user.plan,
-
-                    credits:user.credits,
-
-                    totalCredits:user.totalCredits
-
-                }),
-
-                "EX",
-
-                60*60*24*7
-
-            );
-
-        }
-
-        return res.json({
-
-            success:true,
-
-            credits:user.credits
-
+    let user = null;
+    if (userId && userId !== "undefined" && userId !== "guest_user") {
+      if (mongoose.isValidObjectId(userId)) {
+        user = await User.findById(userId);
+      }
+      if (!user) {
+        user = await User.findOne({
+          $or: [{ email: userId }, { firebaseUid: userId }]
         });
-
+      }
     }
 
-    catch(error){
-
-        console.log(error);
-          console.log(error)
-        return res.status(500).json({
-
-            success:false,
-
-            message:error.message
-
-        });
-
+    if (!user && userEmail) {
+      user = await User.findOne({ email: userEmail });
     }
 
+    if (!user) {
+      console.warn("User not found for ID:", userId, "email:", userEmail, "- skipping credit deduction");
+      return res.status(200).json({
+        success: true,
+        message: "Proceeding without credit deduction",
+        credits: 0
+      });
+    }
+
+    const requiredCredits = COST[agent] || 1;
+
+    if (user.credits < requiredCredits) {
+      return res.status(400).json({
+        success: false,
+        message: "Not enough credits."
+      });
+    }
+
+    user.credits -= requiredCredits;
+    await user.save();
+
+    const sessionId = await redis.get(`user-session:${user._id}`);
+
+    if (sessionId) {
+      await redis.set(
+        `session:${sessionId}`,
+        JSON.stringify({
+          userId: user._id,
+          email: user.email,
+          avatar: user.avatar,
+          name: user.name,
+          plan: user.plan,
+          credits: user.credits,
+          totalCredits: user.totalCredits
+        }),
+        "EX",
+        60 * 60 * 24 * 7
+      );
+    }
+
+    return res.json({
+      success: true,
+      credits: user.credits
+    });
+  } catch (error) {
+    console.error("deductCredits error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
 };

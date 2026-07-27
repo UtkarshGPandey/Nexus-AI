@@ -19,7 +19,8 @@ export const visionAgent = async (state) => {
 
     await deductCredits(
       state.userId,
-      "image"
+      "image",
+      { email: state.userEmail }
     );
 
     const llm =

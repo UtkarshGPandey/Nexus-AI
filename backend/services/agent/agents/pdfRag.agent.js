@@ -26,7 +26,8 @@ export const pdfRagAgent = async (state) => {
 
     await deductCredits(
       state.userId,
-      "pdf_rag"
+      "pdf_rag",
+      { email: state.userEmail }
     );
 
     const buffer =
