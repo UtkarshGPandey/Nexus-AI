@@ -15,7 +15,7 @@ const port=process.env.PORT || 8002;
 app.use("/",router)
 
 
-app.listen(port, () => {
+app.listen(port, "0.0.0.0", () => {
     connectDB()
   console.log(
     `chat service running on ${port}`

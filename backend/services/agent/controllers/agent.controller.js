@@ -25,7 +25,7 @@ export const chat = async (req, res, next) => {
         conversationId,
         role: "user",
         content: prompt
-      }).catch(err => console.warn("Save user message warning:", err.message));
+      }, { timeout: 3500 }).catch(err => console.warn("Save user message warning:", err.message));
     } catch (e) {
       console.warn("Save user message error:", e.message);
     }
@@ -49,7 +49,7 @@ export const chat = async (req, res, next) => {
         content: result.response || result.aiResponse || "No response generated.",
         images: result.images,
         artifacts: result.artifacts || []
-      }).catch(err => console.warn("Save assistant message warning:", err.message));
+      }, { timeout: 3500 }).catch(err => console.warn("Save assistant message warning:", err.message));
     } catch (e) {
       console.warn("Save assistant message error:", e.message);
     }

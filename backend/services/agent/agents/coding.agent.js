@@ -241,10 +241,14 @@ ${previousCodeContext}
 =========================
 CONVERSATION HISTORY
 =========================
-Here are the previous messages in this chat conversation:
+Here are recent messages in this chat:
 `;
-    history.forEach(msg => {
-      promptMessages += `\n[${msg.role.toUpperCase()}]: ${msg.content}\n`;
+    const recentHistory = history.slice(-4);
+    recentHistory.forEach(msg => {
+      const trimmedContent = msg.content && msg.content.length > 300 
+        ? msg.content.slice(0, 300) + "...[truncated for brevity]" 
+        : (msg.content || "");
+      promptMessages += `\n[${msg.role.toUpperCase()}]: ${trimmedContent}\n`;
     });
   }
 
@@ -258,49 +262,49 @@ Modify the existing codebase (if provided above) or build a new project accordin
 
   const response = await llm.invoke(promptMessages);
 
-  const content =
-    response.content?.trim();
-console.log(content)
+  const content = response.content?.trim() || "";
+  console.log("Coding Agent LLM Response Length:", content.length);
   const files = [];
 
   const matches = [
     ...content.matchAll(
-      /FILE:\s*([^\n]+)\n([\s\S]*?)(?=\nFILE:\s*[^\n]+\n|$)/g
+      /FILE:\s*([^\n\r]+)[\r\n]+([\s\S]*?)(?=(?:\r?\nFILE:\s*[^\n\r]+)|$)/g
     )
   ];
 
-  if(matches.length){
-
+  if (matches.length > 0) {
     matches.forEach(match => {
-
-      files.push({
-  name: match[1].trim(),
-  content: cleanCode(match[2]),
-});
-
+      const name = match[1].trim();
+      const code = cleanCode(match[2]);
+      if (name && code) {
+        files.push({
+          name,
+          content: code
+        });
+      }
     });
+  } else {
+    // Check if markdown code blocks exist (```html, ```css, ```javascript)
+    const codeBlockMatches = [
+      ...content.matchAll(/```(html|css|js|javascript|jsx|tsx|py|cpp|java)?[\r\n]+([\s\S]*?)```/g)
+    ];
 
-  }else{
+    if (codeBlockMatches.length > 0) {
+      codeBlockMatches.forEach((match, index) => {
+        const lang = (match[1] || "").toLowerCase();
+        const code = match[2].trim();
+        let name = `file${index + 1}.${lang || "js"}`;
 
-    let fileName = "main.js";
+        if (lang === "html" || code.includes("<!DOCTYPE") || code.includes("<html")) name = "index.html";
+        else if (lang === "css" || code.includes(":root") || code.includes("body {")) name = "style.css";
+        else if (lang === "js" || lang === "javascript") name = "script.js";
 
-    const prompt =
-      state.prompt.toLowerCase();
-
-    if(prompt.includes("html")){
-      fileName = "index.html";
-    }
-    else if(prompt.includes("css")){
-      fileName = "style.css";
-    }
-    else if(prompt.includes("python")){
-      fileName = "main.py";
-    }
-    else if(prompt.includes("java")){
-      fileName = "Main.java";
-    }
-    else if(prompt.includes("c++")){
-      fileName = "main.cpp";
+        if (!files.some(f => f.name === name)) {
+          files.push({ name, content: code });
+        }
+      });
+    } else if (content.includes("<!DOCTYPE") || content.includes("<html")) {
+      files.push({ name: "index.html", content: cleanCode(content) });
     }
   }
 
@@ -318,32 +322,26 @@ console.log(content)
     });
   }
 
-  if (!content.includes("FILE:")) {
-  return {
-    ...state,
-    response: content,
-    artifacts: []
-  };
-}
+  if (files.length === 0) {
+    return {
+      ...state,
+      response: content,
+      artifacts: []
+    };
+  }
 
   return {
-
     ...state,
-
-    response:
-      "Code generated successfully.",
-
-    artifacts:[
+    response: "Code generated successfully.",
+    artifacts: [
       {
-        id:Date.now(),
-        type:"project",
-        title:state.prompt,
+        id: Date.now(),
+        type: "project",
+        title: state.prompt,
         files,
-        createdAt:
-          new Date().toISOString()
+        createdAt: new Date().toISOString()
       }
     ]
-
   };
   } catch (error) {
     console.error("Coding Agent Error:", error);

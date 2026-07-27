@@ -142,6 +142,8 @@ services:
         source: /*
         destination: /index.html
     envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
       - key: VITE_FIREBASE_API_KEY
         sync: false
       - key: VITE_SERVER_URL
