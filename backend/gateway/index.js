@@ -66,6 +66,32 @@ const getAuthServiceUrl = () => {
   return process.env.NODE_ENV === "production" ? "https://nexus-auth-wxhe.onrender.com" : "http://localhost:8001";
 };
 
+app.all("/api/auth/logout", async (req, res) => {
+  try {
+    let sessionId = req.cookies?.session;
+    if (!sessionId && req.headers.authorization) {
+      const parts = req.headers.authorization.split(" ");
+      if (parts.length === 2 && parts[0] === "Bearer") {
+        sessionId = parts[1];
+      }
+    }
+    if (sessionId) {
+      await redis.del(`session:${sessionId}`);
+    }
+    const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER);
+    res.clearCookie("session", {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
+      path: "/"
+    });
+    res.clearCookie("session", { path: "/" });
+    return res.status(200).json({ success: true, message: "Logged out successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+});
+
 app.use("/api/auth", proxy(getAuthServiceUrl, {
   proxyReqPathResolver: (req) => {
     console.log("🔀 Gateway proxying auth request to", getAuthServiceUrl(), ":", req.method, req.url);
