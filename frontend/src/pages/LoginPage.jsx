@@ -22,7 +22,6 @@ export default function LoginPage() {
         localStorage.setItem("nexus_token", data.token);
       }
       dispatch(setUserData(data.user));
-      window.location.href = "/";
     } catch (err) {
       console.error("Backend login error:", err);
       setError(err?.response?.data?.message || err?.message || "Backend login error");

@@ -29,7 +29,7 @@ services:
       - key: BILLING_SERVICE
         value: http://nexus-billing:8004
       - key: FRONTEND_URL
-        value: https://nexus-frontend.onrender.com
+        value: https://nexus-frontend-e8ww.onrender.com
 
   # 2. Auth Service (Free Plan)
   - type: web
