@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { FaGoogle, FaGithub } from "react-icons/fa";
-import { signInWithPopup } from "firebase/auth";
+import { signInWithPopup, signInWithRedirect, getRedirectResult } from "firebase/auth";
 import { auth, googleProvider } from "../../firebase";
 import api from "../utils/axios";
 import { setUserData } from "../redux/user.slice";
@@ -20,16 +20,49 @@ export default function LoginPage() {
     dispatch(setUserData(data.user));
   };
 
+  useEffect(() => {
+    const handleRedirectResult = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result?.user) {
+          setLoading(true);
+          const token = await result.user.getIdToken();
+          await login(token);
+        }
+      } catch (err) {
+        console.error("Redirect auth error:", err);
+        setError(err?.response?.data?.message || err?.message || "Login failed. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    handleRedirectResult();
+  }, []);
+
   const handleGoogleLogin = async () => {
     try {
       setLoading(true);
       setError("");
-      const result = await signInWithPopup(auth, googleProvider);
-      const token = await result.user.getIdToken();
-      await login(token);
+      let result;
+      try {
+        result = await signInWithPopup(auth, googleProvider);
+      } catch (popupErr) {
+        if (
+          popupErr?.code === "auth/popup-blocked" ||
+          popupErr?.code === "auth/popup-closed-by-user" ||
+          popupErr?.message?.includes("Cross-Origin-Opener-Policy")
+        ) {
+          return await signInWithRedirect(auth, googleProvider);
+        }
+        throw popupErr;
+      }
+      if (result?.user) {
+        const token = await result.user.getIdToken();
+        await login(token);
+      }
     } catch (err) {
-      setError("Login failed. Please try again.");
-      console.error(err);
+      console.error("Google login error:", err);
+      setError(err?.response?.data?.message || err?.message || "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }

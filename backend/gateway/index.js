@@ -37,6 +37,7 @@ app.use(
 );
 app.use(helmet({
   contentSecurityPolicy: false,
+  crossOriginOpenerPolicy: false
 }));
 app.use(morgan("dev"));
 app.use(cookieParser());
