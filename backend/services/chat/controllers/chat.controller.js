@@ -1,98 +1,76 @@
-import Conversation
-from "../models/conversation.model.js";
+import mongoose from "mongoose";
+import Conversation from "../models/conversation.model.js";
 
-export const createConversation =async(req,res)=>{
+export const createConversation = async (req, res) => {
+  try {
+    const userId = req.headers["x-user-id"] || "guest_user";
+    console.log("Creating conversation for userId:", userId);
+    const conversation = await Conversation.create({
+      userId: userId
+    });
 
- try{
- const userId =req.headers["x-user-id"];
- console.log("userId",userId)
-  const conversation =await Conversation.create({
-   userId:userId
-  });
+    res.json(conversation);
+  } catch (error) {
+    console.error("Create conversation error:", error);
+    res.status(500).json({
+      message: error.message
+    });
+  }
+};
 
-  res.json(
-   conversation
-  );
+export const getConversations = async (req, res) => {
+  try {
+    const userId = req.headers["x-user-id"] || "guest_user";
+    const conversations = await Conversation.find({
+      userId: userId
+    })
+    .sort({
+      isPinned: -1,
+      updatedAt: -1
+    });
 
- }catch(error){
+    res.json(conversations);
+  } catch (error) {
+    console.error("Get conversations error:", error);
+    res.status(500).json({
+      message: error.message
+    });
+  }
+};
 
-  res.status(500).json({
-   message:error.message
-  });
+import Message from "../models/message.model.js";
 
- }
+export const saveMessage = async (req, res) => {
+  try {
+    const {
+      conversationId,
+      role,
+      content,
+      images,
+      artifacts
+    } = req.body;
 
-}
+    if (!conversationId || !mongoose.Types.ObjectId.isValid(conversationId)) {
+      console.warn("Invalid conversationId provided to saveMessage:", conversationId);
+      return res.status(400).json({ message: "Invalid conversationId" });
+    }
 
+    const message = await Message.create({
+      conversationId,
+      role,
+      images: images || [],
+      content: typeof content === "string" ? content : (content ? JSON.stringify(content) : ""),
+      artifacts: artifacts || []
+    });
 
-export const getConversations =async(req,res)=>{
-
- try{
- const userId =req.headers["x-user-id"];
-  const conversations =await Conversation.find({
-
-   userId:userId
-
-  })
-  .sort({
-   isPinned:-1,
-   updatedAt:-1
-  });
-
-  res.json(
-   conversations
-  );
-
- }catch(error){
-
-  res.status(500).json({
-   message:error.message
-  });
-
- }
-
-}
-
-import Message
-from "../models/message.model.js";
-
-export const saveMessage =async(req,res)=>{
-
- try{
-
-  const {
-   conversationId,
-   role,
-   content,
-   images,
-  artifacts
-  } = req.body;
-
-  const message =await Message.create({
-
-   conversationId,
-
-   role,
-  images,
-   content,
-   artifacts:
-  artifacts || []
-
-  });
-
-  res.json(
-   message
-  );
-
- }catch(error){
-
-  res.status(500).json({
-   message:error.message
-  });
-
- }
-
-}
+    res.json(message);
+  } catch (error) {
+    console.error("Save message error:", error);
+    res.status(500).json({
+      message: error.message
+    });
+  }
+};
 
 
 
