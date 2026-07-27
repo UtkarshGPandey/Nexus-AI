@@ -60,10 +60,13 @@ export default function Sidebar() {
 
   const logout = async () => {
     try {
-      await api.get("/api/auth/logout");
-      dispatch(clearAuth());
+      await api.get("/api/auth/logout").catch(() => {});
     } catch (error) {
       console.log(error);
+    } finally {
+      localStorage.removeItem("nexus_token");
+      dispatch(clearAuth());
+      window.location.href = "/login";
     }
   };
 
