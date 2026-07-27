@@ -131,11 +131,10 @@ services:
       - key: RAZORPAY_KEY_SECRET
         sync: false
 
-  # 6. Frontend Static Site (Free Plan)
+  # 6. Frontend Static Site (Always Free on Render)
   - type: web
     name: nexus-frontend
     env: static
-    plan: free
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: ./frontend/dist
     routes:
