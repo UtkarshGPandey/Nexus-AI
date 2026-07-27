@@ -1,6 +1,15 @@
 version: '3.8'
 
 services:
+  mongo:
+    image: mongo:7
+    container_name: nexus-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
   redis:
     image: redis:alpine
     container_name: nexus-redis
@@ -24,7 +33,7 @@ services:
     environment:
       - PORT=8001
       - REDIS_URL=${REDIS_URL:-redis://redis:6379}
-      - MONGODB_URL=${MONGODB_URL}
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongo:27017/auth}
       - INTERNAL_API_KEY=${INTERNAL_API_KEY}
     depends_on:
       redis:
@@ -40,7 +49,7 @@ services:
       - "8002:8002"
     environment:
       - PORT=8002
-      - MONGODB_URL=${MONGODB_URL}
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongo:27017/chat}
 
   agent-service:
     build:
@@ -52,7 +61,7 @@ services:
       - "8003:8003"
     environment:
       - PORT=8003
-      - MONGODB_URL=${MONGODB_URL}
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongo:27017/agent}
       - REDIS_URL=${REDIS_URL:-redis://redis:6379}
       - CHAT_SERVICE=${CHAT_SERVICE:-http://chat-service:8002}
       - AUTH_SERVICE=${AUTH_SERVICE:-http://auth-service:8001}
@@ -82,7 +91,7 @@ services:
       - "8004:8004"
     environment:
       - PORT=8004
-      - MONGODB_URL=${MONGODB_URL}
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongo:27017/billing}
       - AUTH_SERVICE=${AUTH_SERVICE:-http://auth-service:8001}
       - INTERNAL_API_KEY=${INTERNAL_API_KEY}
       - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}
@@ -129,3 +138,6 @@ services:
       - "80:80"
     depends_on:
       - gateway
+
+volumes:
+  mongo-data:

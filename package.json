@@ -1,0 +1,13 @@
+{
+  "name": "nexus-ai-root",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nexus AI Root Runner for local microservices development",
+  "scripts": {
+    "dev": "concurrently -n \"gateway,auth,chat,agent,billing,frontend\" -c \"cyan,green,yellow,magenta,blue,red\" \"npm run dev --prefix backend/gateway\" \"npm run dev --prefix backend/services/auth\" \"npm run dev --prefix backend/services/chat\" \"npm run dev --prefix backend/services/agent\" \"npm run dev --prefix backend/services/billing\" \"npm run dev --prefix frontend\"",
+    "dev:backend": "concurrently -n \"gateway,auth,chat,agent,billing\" -c \"cyan,green,yellow,magenta,blue\" \"npm run dev --prefix backend/gateway\" \"npm run dev --prefix backend/services/auth\" \"npm run dev --prefix backend/services/chat\" \"npm run dev --prefix backend/services/agent\" \"npm run dev --prefix backend/services/billing\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

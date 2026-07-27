@@ -10,6 +10,10 @@ generated_images/
 .env.*
 *.env
 
+# Node modules
+node_modules/
+**/node_modules/
+
 # Do not ignore .env.example files
 !*.env.example
 !.env.example

@@ -1,11 +1,26 @@
 import crypto from "crypto";
+import mongoose from "mongoose";
 
 import { getAuth }
   from "firebase-admin/auth";
 import User from "../models/user.model.js";
 import redis from "../../../shared/redis/redis.js";
 import { app } from "../config/firebase.js";
+import connectDB from "../config/db.js";
 
+const ensureStorageReady = async () => {
+  if (mongoose.connection.readyState === 1) return;
+
+  if (mongoose.connection.readyState === 2) {
+    await new Promise((resolve, reject) => {
+      mongoose.connection.once("open", resolve);
+      mongoose.connection.once("error", reject);
+    });
+    return;
+  }
+
+  await connectDB();
+};
 
 export const login = async (req, res) => {
   try {
@@ -14,6 +29,15 @@ export const login = async (req, res) => {
 
     if (!token) {
       return res.status(400).json({ message: "No token provided" });
+    }
+
+    await ensureStorageReady();
+
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        success: false,
+        message: "Authentication service is temporarily unavailable. Please try again in a moment.",
+      });
     }
 
     const decoded = await getAuth(app).verifyIdToken(token);
@@ -36,27 +60,35 @@ export const login = async (req, res) => {
 
     const sessionId = crypto.randomUUID();
 
-    await redis.set(
-      `user-session:${user._id}`,
-      sessionId,
-      "EX",
-      60 * 60 * 24 * 7
-    );
+    try {
+      await redis.set(
+        `user-session:${user._id}`,
+        sessionId,
+        "EX",
+        60 * 60 * 24 * 7
+      );
 
-    await redis.set(
-      `session:${sessionId}`,
-      JSON.stringify({
-        userId: user._id,
-        email: user.email,
-        avatar: user.avatar,
-        name: user.name,
-        plan: user.plan,
-        credits: user.credits,
-        totalCredits: user.totalCredits
-      }),
-      "EX",
-      60 * 60 * 24 * 7
-    );
+      await redis.set(
+        `session:${sessionId}`,
+        JSON.stringify({
+          userId: user._id,
+          email: user.email,
+          avatar: user.avatar,
+          name: user.name,
+          plan: user.plan,
+          credits: user.credits,
+          totalCredits: user.totalCredits
+        }),
+        "EX",
+        60 * 60 * 24 * 7
+      );
+    } catch (redisError) {
+      console.error("⚠️ Redis session write failed:", redisError.message);
+      return res.status(503).json({
+        success: false,
+        message: "Authentication service is temporarily unavailable. Please try again in a moment.",
+      });
+    }
 
     const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER) || (process.env.FRONTEND_URL && process.env.FRONTEND_URL.includes("https"));
 
@@ -81,11 +113,13 @@ export const login = async (req, res) => {
 
   } catch (error) {
     console.error("❌ Login error in auth controller:", error);
-    return res
-      .status(401)
-      .json({
-        message: error.message,
-      });
+    const statusCode = error?.code === "auth/argument-error" || error?.code === "auth/id-token-expired" || error?.code === "auth/invalid-id-token"
+      ? 401
+      : 500;
+
+    return res.status(statusCode).json({
+      message: error.message || "Login failed. Please try again.",
+    });
   }
 };
 

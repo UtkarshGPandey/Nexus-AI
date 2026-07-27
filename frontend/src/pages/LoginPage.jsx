@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { FaGoogle, FaGithub } from "react-icons/fa";
-import { signInWithPopup } from "firebase/auth";
+import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { auth, googleProvider } from "../../firebase";
 import api from "../utils/axios";
 import { setUserData } from "../redux/user.slice";
@@ -48,9 +48,45 @@ export default function LoginPage() {
     }
   };
 
-  const handleFormLogin = (e) => {
+  const handleFormLogin = async (e) => {
     e.preventDefault();
-    handleGoogleLogin();
+    if (!email || !password) {
+      setError("Please enter both email and password.");
+      return;
+    }
+    try {
+      setLoading(true);
+      setError("");
+      let userCredential;
+      try {
+        userCredential = await signInWithEmailAndPassword(auth, email, password);
+      } catch (signInErr) {
+        if (
+          signInErr.code === "auth/user-not-found" ||
+          signInErr.code === "auth/invalid-credential" ||
+          signInErr.code === "auth/invalid-email"
+        ) {
+          // Attempt user account creation if account doesn't exist yet
+          try {
+            userCredential = await createUserWithEmailAndPassword(auth, email, password);
+          } catch (signUpErr) {
+            throw signInErr;
+          }
+        } else {
+          throw signInErr;
+        }
+      }
+
+      if (userCredential?.user) {
+        const token = await userCredential.user.getIdToken();
+        await login(token);
+      }
+    } catch (err) {
+      console.error("Email/Password login error:", err);
+      setError(err?.response?.data?.message || err?.message || "Login failed. Please check your credentials.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

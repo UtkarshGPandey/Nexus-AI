@@ -2,7 +2,12 @@ import axios from "axios";
 import { store } from "../redux/store";
 import { clearAuth } from "../redux/user.slice";
 
-const serverUrl = (import.meta.env.VITE_SERVER_URL || "https://nexus-gateway-mjnt.onrender.com").replace(/\/$/, "");
+const fallbackBaseUrl = import.meta.env.DEV
+  ? "http://localhost:8000"
+  : "https://nexus-gateway-mjnt.onrender.com";
+
+
+const serverUrl = (import.meta.env.VITE_SERVER_URL || fallbackBaseUrl).replace(/\/$/, "");
 
 const api = axios.create({
   baseURL: serverUrl,

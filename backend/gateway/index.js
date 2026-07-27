@@ -62,8 +62,11 @@ app.get("/api/docs/try", (req, res) => {
 
 const getAuthServiceUrl = () => {
   const envUrl = process.env.AUTH_SERVICE || "";
-  if (!envUrl || envUrl.includes("nexus-auth:") || envUrl.includes("localhost:8001")) {
-    return "https://nexus-auth-wxhe.onrender.com";
+  if (!envUrl) {
+    return process.env.NODE_ENV === "production" ? "https://nexus-auth-wxhe.onrender.com" : "http://localhost:8001";
+  }
+  if (envUrl.includes("nexus-auth:") || envUrl.includes("localhost:8001")) {
+    return process.env.NODE_ENV === "production" ? "https://nexus-auth-wxhe.onrender.com" : "http://localhost:8001";
   }
   return envUrl;
 };
@@ -76,16 +79,22 @@ app.use("/api/auth", proxy(getAuthServiceUrl, {
 }));
 const getChatServiceUrl = () => {
   const envUrl = process.env.CHAT_SERVICE || "";
-  if (!envUrl || envUrl.includes("nexus-chat:") || envUrl.includes("localhost:8002")) {
-    return "https://nexus-chat-xcye.onrender.com";
+  if (!envUrl) {
+    return process.env.NODE_ENV === "production" ? "https://nexus-chat-xcye.onrender.com" : "http://localhost:8002";
+  }
+  if (envUrl.includes("nexus-chat:") || envUrl.includes("localhost:8002")) {
+    return process.env.NODE_ENV === "production" ? "https://nexus-chat-xcye.onrender.com" : "http://localhost:8002";
   }
   return envUrl;
 };
 
 const getAgentServiceUrl = () => {
   const envUrl = process.env.AGENT_SERVICE || "";
-  if (!envUrl || envUrl.includes("nexus-agent:") || envUrl.includes("localhost:8003")) {
-    return "https://nexus-agent-7hh2.onrender.com";
+  if (!envUrl) {
+    return process.env.NODE_ENV === "production" ? "https://nexus-agent-7hh2.onrender.com" : "http://localhost:8003";
+  }
+  if (envUrl.includes("nexus-agent:") || envUrl.includes("localhost:8003")) {
+    return process.env.NODE_ENV === "production" ? "https://nexus-agent-7hh2.onrender.com" : "http://localhost:8003";
   }
   return envUrl;
 };
