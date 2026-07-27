@@ -51,12 +51,16 @@ export const chat = async (req, res, next) => {
 
     return res.json({
       success: true,
-      answer: result.response,
-      images: result.images,
+      answer: result.response || "No response generated.",
+      images: result.images || [],
       artifacts: result.artifacts || []
     });
   } catch (error) {
-    next(error);
+    console.error("Agent chat controller error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "An error occurred while processing your request."
+    });
   }
 };
 
