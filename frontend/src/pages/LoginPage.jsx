@@ -45,7 +45,8 @@ export default function LoginPage() {
     handleRedirectResult();
   }, []);
 
-  const handleGoogleLogin = async () => {
+  const handleGoogleLogin = async (e) => {
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
     try {
       setLoading(true);
       setError("");
@@ -154,6 +155,7 @@ export default function LoginPage() {
 
           {/* Social Sign-in (Google) */}
           <button
+            type="button"
             onClick={handleGoogleLogin}
             disabled={loading}
             className="w-full flex items-center justify-center gap-3 py-3 border border-[rgba(20,180,220,0.15)] hover:border-[rgba(20,180,220,0.25)] rounded-xl bg-[#060d14] hover:bg-[#0c1622] transition duration-150 cursor-pointer disabled:opacity-50 text-white"
