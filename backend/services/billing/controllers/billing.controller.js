@@ -4,6 +4,7 @@ import Payment from "../models/payment.model.js";
 import crypto from "crypto";
 
 import axios from "axios";
+import { resolveServiceUrl } from "../../../shared/resolveServiceUrl.js";
 export const createOrder = async (req, res) => {
 
   try {
@@ -159,14 +160,7 @@ export const verifyPayment = async (req, res) => {
 
         await payment.save();
 
-        const rawAuthUrl = process.env.AUTH_SERVICE;
-        const isProd = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER);
-        let authUrl = isProd ? "https://nexus-auth-wxhe.onrender.com" : "http://localhost:8001";
-        if (rawAuthUrl && rawAuthUrl.startsWith("http") && !rawAuthUrl.includes("nexus-auth:") && !rawAuthUrl.includes("auth-service:")) {
-          if (!isProd || (!rawAuthUrl.includes("localhost") && !rawAuthUrl.includes("127.0.0.1"))) {
-            authUrl = rawAuthUrl.replace(/\/$/, "");
-          }
-        }
+        const authUrl = resolveServiceUrl(process.env.AUTH_SERVICE, "http://localhost:8001");
 
         await axios.patch(
           `${authUrl}/internal/update-plan`,

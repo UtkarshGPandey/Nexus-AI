@@ -60,24 +60,12 @@ app.get("/api/docs/try", (req, res) => {
   res.type("html").send(tryHTML);
 });
 
-const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER);
+import { resolveServiceUrl, isProduction } from "../shared/resolveServiceUrl.js";
 
-const resolveServiceUrl = (envVar, fallbackRenderUrl, fallbackLocalUrl) => {
-  if (envVar && typeof envVar === "string" && envVar.startsWith("http")) {
-    const isDockerHostname = envVar.includes("http://nexus-") || envVar.includes("http://auth-service") || envVar.includes("http://agent-service") || envVar.includes("http://chat-service") || envVar.includes("http://billing-service");
-    const isLocalhost = envVar.includes("localhost") || envVar.includes("127.0.0.1");
-    if (isProduction && (isDockerHostname || isLocalhost)) {
-      return fallbackRenderUrl;
-    }
-    return envVar.replace(/\/$/, "");
-  }
-  return isProduction ? fallbackRenderUrl : fallbackLocalUrl;
-};
-
-const getAuthServiceUrl = () => resolveServiceUrl(process.env.AUTH_SERVICE, "https://nexus-auth-wxhe.onrender.com", "http://localhost:8001");
-const getChatServiceUrl = () => resolveServiceUrl(process.env.CHAT_SERVICE, "https://nexus-chat-xcye.onrender.com", "http://localhost:8002");
-const getAgentServiceUrl = () => resolveServiceUrl(process.env.AGENT_SERVICE, "https://nexus-agent-7hh2.onrender.com", "http://localhost:8003");
-const getBillingServiceUrl = () => resolveServiceUrl(process.env.BILLING_SERVICE, "https://nexus-billing.onrender.com", "http://localhost:8004");
+const getAuthServiceUrl = () => resolveServiceUrl(process.env.AUTH_SERVICE, "http://localhost:8001");
+const getChatServiceUrl = () => resolveServiceUrl(process.env.CHAT_SERVICE, "http://localhost:8002");
+const getAgentServiceUrl = () => resolveServiceUrl(process.env.AGENT_SERVICE, "http://localhost:8003");
+const getBillingServiceUrl = () => resolveServiceUrl(process.env.BILLING_SERVICE, "http://localhost:8004");
 
 app.all("/api/auth/logout", async (req, res) => {
   try {

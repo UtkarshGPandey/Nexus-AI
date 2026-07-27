@@ -2,6 +2,7 @@ import redis from "../../../shared/redis/redis.js";
 import { graph } from "../graph/supervisor.graph.js";
 import { addMessage } from "../utils/memory.js";
 import axios from "axios";
+import { resolveServiceUrl } from "../../../shared/resolveServiceUrl.js";
 
 export const chat = async (req, res, next) => {
   try {
@@ -11,14 +12,7 @@ export const chat = async (req, res, next) => {
 
     await addMessage(conversationId, "user", prompt);
 
-    const rawChatUrl = process.env.CHAT_SERVICE;
-    const isProd = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER);
-    let chatUrl = isProd ? "https://nexus-chat-xcye.onrender.com" : "http://localhost:8002";
-    if (rawChatUrl && rawChatUrl.startsWith("http") && !rawChatUrl.includes("nexus-chat:") && !rawChatUrl.includes("chat-service:")) {
-      if (!isProd || (!rawChatUrl.includes("localhost") && !rawChatUrl.includes("127.0.0.1"))) {
-        chatUrl = rawChatUrl.replace(/\/$/, "");
-      }
-    }
+    const chatUrl = resolveServiceUrl(process.env.CHAT_SERVICE, "http://localhost:8002");
 
     try {
       await axios.post(`${chatUrl}/save-message`, {
