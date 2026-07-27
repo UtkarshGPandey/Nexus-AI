@@ -42,9 +42,10 @@ export const invokeWithFallback = async (input, agentType = "chat") => {
 
   if (openRouterApiKey) {
     if (agentType === "coding") {
-      attempts.push({ name: "OpenRouter qwen-2.5-coder", instance: createOpenRouterModel("qwen/qwen-2.5-coder-32b-instruct", 8192) });
       attempts.push({ name: "OpenRouter deepseek-chat", instance: createOpenRouterModel("deepseek/deepseek-chat", 8192) });
       attempts.push({ name: "OpenRouter llama-3.3-70b", instance: createOpenRouterModel("meta-llama/llama-3.3-70b-instruct", 8192) });
+      attempts.push({ name: "OpenRouter mistral-small", instance: createOpenRouterModel("mistralai/mistral-small-24b-instruct-2501", 8192) });
+      attempts.push({ name: "OpenRouter qwen-2.5-coder", instance: createOpenRouterModel("qwen/qwen-2.5-coder-32b-instruct", 8192) });
     } else {
       attempts.push({ name: "OpenRouter deepseek-chat", instance: createOpenRouterModel("deepseek/deepseek-chat", 4096) });
       attempts.push({ name: "OpenRouter llama-3.3-70b", instance: createOpenRouterModel("meta-llama/llama-3.3-70b-instruct", 4096) });
@@ -64,6 +65,14 @@ export const invokeWithFallback = async (input, agentType = "chat") => {
     try {
       const response = await attempt.instance.invoke(input);
       if (response && response.content) {
+        const text = typeof response.content === "string" ? response.content.trim() : "";
+        const isTruncated = text.endsWith("<h") || text.endsWith("<") || text.endsWith("class=") ||
+          (agentType === "coding" && text.includes("<!DOCTYPE") && !text.includes("</html>") && text.length < 1200);
+
+        if (isTruncated) {
+          console.warn(`⚠️ Model output truncated (${attempt.name}). Cascading to next fallback model...`);
+          continue;
+        }
         return response;
       }
     } catch (err) {
