@@ -5,11 +5,13 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const openRouterApiKey = process.env.OPENROUTER_API_KEY || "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";
+process.env.OPENROUTER_API_KEY = openRouterApiKey;
 
 const getOpenRouterModel = () => new ChatOpenRouter({
   model: "deepseek/deepseek-chat",
   temperature: 0.7,
   maxTokens: 2500,
+  openAIApiKey: openRouterApiKey,
   apiKey: openRouterApiKey
 });
 
