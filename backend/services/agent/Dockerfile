@@ -1,12 +1,12 @@
-FROM node
+FROM node:20-alpine
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci --omit=dev
+RUN npm install --omit=dev
 
 COPY services/agent/package*.json ./services/agent/
-RUN cd services/agent && npm ci --omit=dev
+RUN cd services/agent && npm install --omit=dev
 
 COPY services/agent ./services/agent
 COPY shared ./shared
