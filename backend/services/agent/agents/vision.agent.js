@@ -91,14 +91,15 @@ Rules:
       );
 
     return {
-
       ...state,
-
-      response:
-        response.content
-
+      response: response.content
     };
-
+  } catch (error) {
+    console.error("Vision Agent Error:", error);
+    return {
+      ...state,
+      response: error?.data?.message || error?.message || "Failed to analyze image."
+    };
   }
 
   finally {

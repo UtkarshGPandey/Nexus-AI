@@ -4,52 +4,27 @@ import { searchTool } from "../utils/tavily.js";
 
 
 
-export const searchAgent =
-async(state)=>{
-await checkAgentLimit(
-    state.userId,
-    "search"
-  );
-  await deductCredits(
+export const searchAgent = async (state) => {
+  try {
+    await checkAgentLimit(state.userId, "search");
+    await deductCredits(state.userId, "search");
 
-        state.userId,
+    const results = await searchTool.invoke({
+      query: state.prompt
+    });
 
-        "search"
+    console.log(results);
 
-    ); 
- try{
-
-  const results =
-  await searchTool.invoke({
-
- query:state.prompt
-
-} );
-
-console.log(results)
-
-  return {
-
-   ...state,
-
-   searchResults:
-   results,
-   
-
-  };
-
- }catch(error){
-
-  console.log(error);
-
-  return {
-
-   ...state,
-
-   searchResults:[]
-
-  };
-
- }
-
+    return {
+      ...state,
+      searchResults: results
+    };
+  } catch (error) {
+    console.log("Search Agent Error:", error);
+    return {
+      ...state,
+      searchResults: [],
+      response: error?.data?.message || error?.message || "Search failed."
+    };
+  }
 };

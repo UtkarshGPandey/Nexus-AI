@@ -4,18 +4,9 @@ import { getModel } from "../utils/model.js";
 import { getConversationHistory } from "../utils/getConv.js";
 
 export const codingAgent = async (state) => {
-
-await checkAgentLimit(
-    state.userId,
-    "coding"
-  );
- await deductCredits(
-
-        state.userId,
-
-        "coding"
-
-    );
+  try {
+    await checkAgentLimit(state.userId, "coding");
+    await deductCredits(state.userId, "coding");
 
 function cleanCode(code = "") {
   return code
@@ -354,5 +345,12 @@ console.log(content)
     ]
 
   };
-
+  } catch (error) {
+    console.error("Coding Agent Error:", error);
+    return {
+      ...state,
+      response: error?.data?.message || error?.message || "Failed to generate code.",
+      artifacts: []
+    };
+  }
 };

@@ -109,25 +109,10 @@ ${state.prompt}
     };
 
   } catch (error) {
-
-    console.log(
-      "Image Agent Error:",
-      error
-    );
-
-    if (error.status) {
-      throw error;
-    }
-
+    console.log("Image Agent Error:", error);
     return {
-
       ...state,
-
-      response:
-        "❌ Failed to generate image."
-
+      response: error?.data?.message || error?.message || "❌ Failed to generate image."
     };
-
   }
-
 };

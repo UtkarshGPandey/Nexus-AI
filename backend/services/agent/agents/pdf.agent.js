@@ -191,25 +191,10 @@ response: `
     };
 
   } catch (error) {
-
-    console.log(
-      "PDF Agent Error:",
-      error
-    );
-
-    if (error.status) {
-      throw error;
-    }
-
+    console.log("PDF Agent Error:", error);
     return {
-
       ...state,
-
-      response:
-        "❌ Failed to generate PDF."
-
+      response: error?.data?.message || error?.message || "❌ Failed to generate PDF."
     };
-
   }
-
 };

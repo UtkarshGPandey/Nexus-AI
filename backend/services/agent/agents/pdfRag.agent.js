@@ -133,13 +133,15 @@ ${state.prompt}
 
 
     return {
-
       ...state,
-
-      response:
-      response.content
+      response: response.content
     };
-
+  } catch (error) {
+    console.error("PDF RAG Agent Error:", error);
+    return {
+      ...state,
+      response: error?.data?.message || error?.message || "Failed to analyze uploaded PDF."
+    };
   }
 
   finally {

@@ -376,9 +376,9 @@ const downloadUrl =
 };
   } catch (error) {
     console.log("PPT Agent Error:", error);
-    if (error.status) {
-      throw error;
-    }
-    return { ...state, response: "Failed to generate presentation." };
+    return {
+      ...state,
+      response: error?.data?.message || error?.message || "Failed to generate presentation."
+    };
   }
 };
