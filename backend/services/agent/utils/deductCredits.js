@@ -32,50 +32,27 @@ export const deductCredits = async (
         agent
       },
       {
-        timeout: 4000,
+        timeout: 12000,
         headers
       }
     );
 
-    }
+    } catch (error) {
+      const response = error.response?.data;
 
-    catch (error) {
+      if (error.code === "ECONNABORTED" || !error.response) {
+        console.warn("Credit deduction timed out or unreachable, proceeding without deduction");
+        return;
+      }
 
-        const response =
-            error.response?.data;
-
-        const err =
-            new Error(
-
-                response?.message ||
-
-                "Failed to deduct credits."
-
-            );
-
-        err.status =
-            error.response?.status || 500;
-
-        err.data = {
-
-            success: false,
-
-            title:
-
-                response?.title ||
-
-                "Insufficient Credits",
-
-            message:
-
-                response?.message ||
-
-                "You don't have enough credits. Please upgrade your plan."
-
-        };
-
-        throw err;
-
+      const err = new Error(response?.message || "Failed to deduct credits.");
+      err.status = error.response?.status || 500;
+      err.data = {
+        success: false,
+        title: response?.title || "Insufficient Credits",
+        message: response?.message || "You don't have enough credits. Please upgrade your plan."
+      };
+      throw err;
     }
 
 };
