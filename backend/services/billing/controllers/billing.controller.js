@@ -159,27 +159,28 @@ export const verifyPayment = async (req, res) => {
 
         await payment.save();
 
-        await axios.patch(
-
-    `${process.env.AUTH_SERVICE}/internal/update-plan`,
-
-    {
-
-        userId: payment.userId,
-
-        plan: payment.plan,
-
-        credits: payment.credits
-
-    },
-
-    {
-        headers: {
-            "x-internal-key": process.env.INTERNAL_API_KEY
+        const rawAuthUrl = process.env.AUTH_SERVICE;
+        const isProd = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER);
+        let authUrl = isProd ? "https://nexus-auth-wxhe.onrender.com" : "http://localhost:8001";
+        if (rawAuthUrl && rawAuthUrl.startsWith("http") && !rawAuthUrl.includes("nexus-auth:") && !rawAuthUrl.includes("auth-service:")) {
+          if (!isProd || (!rawAuthUrl.includes("localhost") && !rawAuthUrl.includes("127.0.0.1"))) {
+            authUrl = rawAuthUrl.replace(/\/$/, "");
+          }
         }
-    }
 
-);
+        await axios.patch(
+          `${authUrl}/internal/update-plan`,
+          {
+            userId: payment.userId,
+            plan: payment.plan,
+            credits: payment.credits
+          },
+          {
+            headers: {
+              "x-internal-key": process.env.INTERNAL_API_KEY
+            }
+          }
+        );
 
         return res.json({
 

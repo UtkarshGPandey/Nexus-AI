@@ -11,9 +11,14 @@ export const chat = async (req, res, next) => {
 
     await addMessage(conversationId, "user", prompt);
 
-    const chatUrl = (process.env.CHAT_SERVICE && !process.env.CHAT_SERVICE.includes("localhost"))
-      ? process.env.CHAT_SERVICE 
-      : (process.env.NODE_ENV === "production" ? "https://nexus-chat-xcye.onrender.com" : "http://localhost:8002");
+    const rawChatUrl = process.env.CHAT_SERVICE;
+    const isProd = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER);
+    let chatUrl = isProd ? "https://nexus-chat-xcye.onrender.com" : "http://localhost:8002";
+    if (rawChatUrl && rawChatUrl.startsWith("http") && !rawChatUrl.includes("nexus-chat:") && !rawChatUrl.includes("chat-service:")) {
+      if (!isProd || (!rawChatUrl.includes("localhost") && !rawChatUrl.includes("127.0.0.1"))) {
+        chatUrl = rawChatUrl.replace(/\/$/, "");
+      }
+    }
 
     try {
       await axios.post(`${chatUrl}/save-message`, {
