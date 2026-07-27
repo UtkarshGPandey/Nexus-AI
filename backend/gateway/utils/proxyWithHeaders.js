@@ -18,6 +18,13 @@ export const proxyWithUser = (serviceUrlGetter) => {
         }
         return proxyReqOpts;
       },
+      proxyErrorHandler: (err, res, next) => {
+        console.error("Proxy error:", err.message);
+        res.status(502).json({
+          success: false,
+          message: "Service is temporarily warming up or unavailable. Please try again."
+        });
+      }
     }
   );
 };

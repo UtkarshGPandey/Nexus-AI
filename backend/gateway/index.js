@@ -62,8 +62,8 @@ app.get("/api/docs/try", (req, res) => {
 
 const getAuthServiceUrl = () => {
   const envUrl = process.env.AUTH_SERVICE;
-  if (envUrl && !envUrl.includes("nexus-auth:")) return envUrl;
-  return process.env.NODE_ENV === "production" ? "https://nexus-auth-wxhe.onrender.com" : "http://localhost:8001";
+  if (envUrl && !envUrl.includes("nexus-auth") && !envUrl.includes("localhost")) return envUrl;
+  return process.env.NODE_ENV === "production" || process.env.RENDER ? "https://nexus-auth-wxhe.onrender.com" : "http://localhost:8001";
 };
 
 app.all("/api/auth/logout", async (req, res) => {
@@ -96,25 +96,32 @@ app.use("/api/auth", proxy(getAuthServiceUrl, {
   proxyReqPathResolver: (req) => {
     console.log("🔀 Gateway proxying auth request to", getAuthServiceUrl(), ":", req.method, req.url);
     return req.url;
+  },
+  proxyErrorHandler: (err, res, next) => {
+    console.error("Auth proxy error:", err.message);
+    res.status(502).json({
+      success: false,
+      message: "Authentication service is starting up or unavailable. Please try again."
+    });
   }
 }));
 
 const getChatServiceUrl = () => {
   const envUrl = process.env.CHAT_SERVICE;
-  if (envUrl && !envUrl.includes("nexus-chat:")) return envUrl;
-  return process.env.NODE_ENV === "production" ? "https://nexus-chat-xcye.onrender.com" : "http://localhost:8002";
+  if (envUrl && !envUrl.includes("nexus-chat") && !envUrl.includes("localhost")) return envUrl;
+  return process.env.NODE_ENV === "production" || process.env.RENDER ? "https://nexus-chat-xcye.onrender.com" : "http://localhost:8002";
 };
 
 const getAgentServiceUrl = () => {
   const envUrl = process.env.AGENT_SERVICE;
-  if (envUrl && !envUrl.includes("nexus-agent:")) return envUrl;
-  return process.env.NODE_ENV === "production" ? "https://nexus-agent-7hh2.onrender.com" : "http://localhost:8003";
+  if (envUrl && !envUrl.includes("nexus-agent") && !envUrl.includes("localhost")) return envUrl;
+  return process.env.NODE_ENV === "production" || process.env.RENDER ? "https://nexus-agent-7hh2.onrender.com" : "http://localhost:8003";
 };
 
 const getBillingServiceUrl = () => {
   const envUrl = process.env.BILLING_SERVICE;
-  if (envUrl && !envUrl.includes("nexus-billing:")) return envUrl;
-  return process.env.NODE_ENV === "production" ? "https://nexus-billing.onrender.com" : "http://localhost:8004";
+  if (envUrl && !envUrl.includes("nexus-billing") && !envUrl.includes("localhost")) return envUrl;
+  return process.env.NODE_ENV === "production" || process.env.RENDER ? "https://nexus-billing.onrender.com" : "http://localhost:8004";
 };
 
 app.use("/api/me", protect, getCurrentUser);
