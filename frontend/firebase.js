@@ -1,12 +1,10 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAuth, GithubAuthProvider, GoogleAuthProvider } from "firebase/auth";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
 
 const firebaseConfig = {
-  apiKey: (import.meta.env.VITE_FIREBASE_API_KEY || "").replace(/\s+/g, ""),
-authDomain: "nexus-ai-ed8bf.firebaseapp.com",
+  apiKey: "AIzaSyCbOkaoV5V1D-ucJdCstb1xh8mWAYwqJHY",
+  authDomain: "nexus-ai-ed8bf.firebaseapp.com",
   projectId: "nexus-ai-ed8bf",
   storageBucket: "nexus-ai-ed8bf.firebasestorage.app",
   messagingSenderId: "1055623391802",
@@ -16,7 +14,7 @@ authDomain: "nexus-ai-ed8bf.firebaseapp.com",
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-export const auth=getAuth(app)
+export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
   prompt: "select_account"
