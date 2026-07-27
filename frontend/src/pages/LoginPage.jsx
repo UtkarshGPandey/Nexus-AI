@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { FaGoogle, FaGithub } from "react-icons/fa";
-import { signInWithPopup, signInWithRedirect, getRedirectResult } from "firebase/auth";
+import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "../../firebase";
 import api from "../utils/axios";
 import { setUserData } from "../redux/user.slice";
@@ -26,24 +26,7 @@ export default function LoginPage() {
     }
   };
 
-  useEffect(() => {
-    const handleRedirectResult = async () => {
-      try {
-        const result = await getRedirectResult(auth);
-        if (result?.user) {
-          setLoading(true);
-          const token = await result.user.getIdToken();
-          await login(token);
-        }
-      } catch (err) {
-        console.error("Redirect auth error:", err);
-        setError(err?.response?.data?.message || err?.message || "Login failed. Please try again.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    handleRedirectResult();
-  }, []);
+
 
   const handleGoogleLogin = async (e) => {
     if (e && typeof e.preventDefault === "function") e.preventDefault();
