@@ -11,14 +11,16 @@ export const chat = async (req, res, next) => {
 
     await addMessage(conversationId, "user", prompt);
 
+    const chatUrl = (process.env.CHAT_SERVICE && !process.env.CHAT_SERVICE.includes("nexus-chat:")) 
+      ? process.env.CHAT_SERVICE 
+      : "https://nexus-chat-xcye.onrender.com";
+
     try {
-      if (process.env.CHAT_SERVICE && !process.env.CHAT_SERVICE.includes("nexus-chat:")) {
-        await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
-          conversationId,
-          role: "user",
-          content: prompt
-        }).catch(err => console.warn("Save user message warning:", err.message));
-      }
+      await axios.post(`${chatUrl}/save-message`, {
+        conversationId,
+        role: "user",
+        content: prompt
+      }).catch(err => console.warn("Save user message warning:", err.message));
     } catch (e) {
       console.warn("Save user message error:", e.message);
     }
@@ -36,15 +38,13 @@ export const chat = async (req, res, next) => {
     await addMessage(conversationId, "assistant", result.response);
 
     try {
-      if (process.env.CHAT_SERVICE && !process.env.CHAT_SERVICE.includes("nexus-chat:")) {
-        await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
-          conversationId,
-          role: "assistant",
-          content: result.response,
-          images: result.images,
-          artifacts: result.artifacts || []
-        }).catch(err => console.warn("Save assistant message warning:", err.message));
-      }
+      await axios.post(`${chatUrl}/save-message`, {
+        conversationId,
+        role: "assistant",
+        content: result.response,
+        images: result.images,
+        artifacts: result.artifacts || []
+      }).catch(err => console.warn("Save assistant message warning:", err.message));
     } catch (e) {
       console.warn("Save assistant message error:", e.message);
     }

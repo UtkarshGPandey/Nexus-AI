@@ -74,6 +74,14 @@ app.use("/api/auth", proxy(getAuthServiceUrl, {
     return req.url;
   }
 }));
+const getChatServiceUrl = () => {
+  const envUrl = process.env.CHAT_SERVICE || "";
+  if (!envUrl || envUrl.includes("nexus-chat:") || envUrl.includes("localhost:8002")) {
+    return "https://nexus-chat-xcye.onrender.com";
+  }
+  return envUrl;
+};
+
 const getAgentServiceUrl = () => {
   const envUrl = process.env.AGENT_SERVICE || "";
   if (!envUrl || envUrl.includes("nexus-agent:") || envUrl.includes("localhost:8003")) {
@@ -83,7 +91,7 @@ const getAgentServiceUrl = () => {
 };
 
 app.use("/api/me", protect, getCurrentUser);
-app.use("/api/chat", protect, proxyWithUser(process.env.CHAT_SERVICE));
+app.use("/api/chat", protect, proxyWithUser(getChatServiceUrl));
 app.use("/api/agent", protect, proxyWithUser(getAgentServiceUrl));
 app.use("/api/billing", protect, proxyWithUser(process.env.BILLING_SERVICE));
 
