@@ -1,54 +1,47 @@
-import { ChatGoogleGenerativeAI }
-  from "@langchain/google-genai";
-import { ChatGroq } from "@langchain/groq"
-import dotenv from "dotenv"
-dotenv.config()
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { ChatGroq } from "@langchain/groq";
 import { ChatOpenRouter } from "@langchain/openrouter";
+import dotenv from "dotenv";
+dotenv.config();
 
-const openRouter = new ChatOpenRouter({
-  model: "deepseek/deepseek-chat",
-  temperature: 0,
-  maxTokens:2500
-  // other params...
+const getGeminiModel = () => new ChatGoogleGenerativeAI({
+  model: "gemini-1.5-flash",
+  apiKey: process.env.GOOGLE_API_KEY
 });
 
-
-export const gemini =
-  new ChatGoogleGenerativeAI({
-    model: "gemini-2.5-flash",
-    apiKey: process.env.GOOGLE_API_KEY
-  });
-
-const groq = new ChatGroq({
+const getGroqModel = () => new ChatGroq({
   model: "llama-3.3-70b-versatile",
   temperature: 0,
   maxTokens: undefined,
   maxRetries: 2,
-  // other params...
-})
+  apiKey: process.env.GROQ_API_KEY
+});
 
+const getOpenRouterModel = () => new ChatOpenRouter({
+  model: "deepseek/deepseek-chat",
+  temperature: 0,
+  maxTokens: 2500,
+  apiKey: process.env.OPENROUTER_API_KEY
+});
 
-export const getModel =
-  (agent) => {
+export const gemini = getGeminiModel();
 
-    switch (agent) {
+export const getModel = (agent) => {
+  const hasGroq = Boolean(process.env.GROQ_API_KEY);
+  const hasGemini = Boolean(process.env.GOOGLE_API_KEY);
+  const hasOpenRouter = Boolean(process.env.OPENROUTER_API_KEY);
 
-      case "coding":
-        return openRouter;
+  const defaultModel = hasGemini ? getGeminiModel() : (hasGroq ? getGroqModel() : (hasOpenRouter ? getOpenRouterModel() : getGeminiModel()));
 
-      case "image":
-        return groq;
-
-      case "search":
-        return groq;
-
-      case "chat":
-        return groq;
-      case "vision":
-        return gemini;
-      default:
-        return groq;
-
-    }
-
+  switch (agent) {
+    case "coding":
+      return hasOpenRouter ? getOpenRouterModel() : defaultModel;
+    case "vision":
+      return hasGemini ? getGeminiModel() : defaultModel;
+    case "chat":
+    case "search":
+    case "image":
+    default:
+      return hasGroq ? getGroqModel() : defaultModel;
   }
+};
