@@ -18,6 +18,9 @@ export default function LoginPage() {
   const login = async (token) => {
     try {
       const { data } = await api.post("/api/auth/login", { token });
+      if (data?.token) {
+        localStorage.setItem("nexus_token", data.token);
+      }
       dispatch(setUserData(data.user));
       window.location.href = "/";
     } catch (err) {

@@ -75,6 +75,7 @@ export const login = async (req, res) => {
 
     return res.json({
       success: true,
+      token: sessionId,
       user,
     });
 
@@ -88,13 +89,18 @@ export const login = async (req, res) => {
   }
 };
 
-export const logout =
-  async (req, res) => {
-    try {
-      const sessionId = req.cookies?.session;
-      if (sessionId) {
-        await redis.del(`session:${sessionId}`);
+export const logout = async (req, res) => {
+  try {
+    let sessionId = req.cookies?.session;
+    if (!sessionId && req.headers.authorization) {
+      const parts = req.headers.authorization.split(" ");
+      if (parts.length === 2 && parts[0] === "Bearer") {
+        sessionId = parts[1];
       }
+    }
+    if (sessionId) {
+      await redis.del(`session:${sessionId}`);
+    }
 
       const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER) || (process.env.FRONTEND_URL && process.env.FRONTEND_URL.includes("https"));
 
