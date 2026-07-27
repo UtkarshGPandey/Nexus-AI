@@ -1,4 +1,9 @@
 services:
+  # 0. Redis Instance
+  - type: redis
+    name: nexus-redis
+    ipAllowList: []
+
   # 1. API Gateway
   - type: web
     name: nexus-gateway
@@ -163,9 +168,3 @@ services:
           property: url
       - key: VITE_RAZORPAY_KEY
         sync: false
-
-# Managed Redis Instance
-services:
-  - type: redis
-    name: nexus-redis
-    ipAllowList: []
