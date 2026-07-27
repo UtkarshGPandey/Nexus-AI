@@ -10,25 +10,22 @@ export const deductCredits = async (
 
     try {
 
-        await axios.patch(
+    const authUrl = (process.env.AUTH_SERVICE && !process.env.AUTH_SERVICE.includes("nexus-auth:"))
+      ? process.env.AUTH_SERVICE
+      : "https://nexus-auth-wxhe.onrender.com";
 
-            `${process.env.AUTH_SERVICE}/internal/deduct-credits`,
-
-            {
-
-                userId,
-
-                agent
-
-            },
-
-            {
-                headers: {
-                    "x-internal-key": process.env.INTERNAL_API_KEY
-                }
-            }
-
-        );
+    await axios.patch(
+      `${authUrl}/internal/deduct-credits`,
+      {
+        userId,
+        agent
+      },
+      {
+        headers: {
+          "x-internal-key": process.env.INTERNAL_API_KEY
+        }
+      }
+    );
 
     }
 

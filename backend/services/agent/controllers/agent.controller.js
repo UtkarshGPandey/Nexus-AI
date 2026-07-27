@@ -27,11 +27,48 @@ await addMessage(
  prompt
 );
 
-await axios.post(`${process.env.CHAT_SERVICE}/save-message`,{
-  conversationId,
-  role:"user",
-  content:prompt
-})
+try {
+  if (process.env.CHAT_SERVICE && !process.env.CHAT_SERVICE.includes("nexus-chat:")) {
+    await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
+      conversationId,
+      role: "user",
+      content: prompt
+    }).catch(err => console.warn("Save user message warning:", err.message));
+  }
+} catch (e) {
+  console.warn("Save user message error:", e.message);
+}
+
+  const result =
+  await graph.invoke({
+   prompt,
+   conversationId,
+   userId: req.headers["x-user-id"],
+   agent,
+   file: req.file
+  });
+
+  console.log("after res", result);
+
+  await addMessage(
+    conversationId,
+    "assistant",
+    result.response
+  );
+
+try {
+  if (process.env.CHAT_SERVICE && !process.env.CHAT_SERVICE.includes("nexus-chat:")) {
+    await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
+      conversationId,
+      role: "assistant",
+      content: result.response,
+      images: result.images,
+      artifacts: result.artifacts || []
+    }).catch(err => console.warn("Save assistant message warning:", err.message));
+  }
+} catch (e) {
+  console.warn("Save assistant message error:", e.message);
+}
 
 
 
