@@ -43,27 +43,10 @@ export default function LoginPage() {
     try {
       setLoading(true);
       setError("");
-      let result;
-      try {
-        result = await signInWithPopup(auth, googleProvider);
-      } catch (popupErr) {
-        if (
-          popupErr?.code === "auth/popup-blocked" ||
-          popupErr?.code === "auth/popup-closed-by-user" ||
-          popupErr?.message?.includes("Cross-Origin-Opener-Policy")
-        ) {
-          return await signInWithRedirect(auth, googleProvider);
-        }
-        throw popupErr;
-      }
-      if (result?.user) {
-        const token = await result.user.getIdToken();
-        await login(token);
-      }
+      await signInWithRedirect(auth, googleProvider);
     } catch (err) {
       console.error("Google login error:", err);
       setError(err?.response?.data?.message || err?.message || "Login failed. Please try again.");
-    } finally {
       setLoading(false);
     }
   };
