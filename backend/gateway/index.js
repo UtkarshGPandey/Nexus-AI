@@ -74,10 +74,18 @@ app.use("/api/auth", proxy(getAuthServiceUrl, {
     return req.url;
   }
 }));
-app.use("/api/me",protect,getCurrentUser)
-app.use("/api/chat",protect,proxyWithUser(process.env.CHAT_SERVICE))
-app.use("/api/agent",protect,proxyWithUser(process.env.AGENT_SERVICE))
-app.use("/api/billing",protect,proxyWithUser(process.env.BILLING_SERVICE))
+const getAgentServiceUrl = () => {
+  const envUrl = process.env.AGENT_SERVICE || "";
+  if (!envUrl || envUrl.includes("nexus-agent:") || envUrl.includes("localhost:8003")) {
+    return "https://nexus-agent-7hh2.onrender.com";
+  }
+  return envUrl;
+};
+
+app.use("/api/me", protect, getCurrentUser);
+app.use("/api/chat", protect, proxyWithUser(process.env.CHAT_SERVICE));
+app.use("/api/agent", protect, proxyWithUser(getAgentServiceUrl));
+app.use("/api/billing", protect, proxyWithUser(process.env.BILLING_SERVICE));
 
 
 app.get("/", (req, res) => {
