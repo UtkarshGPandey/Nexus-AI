@@ -2,13 +2,11 @@ import axios from "axios";
 import { store } from "../redux/store";
 import { clearAuth } from "../redux/user.slice";
 
+const serverUrl = (import.meta.env.VITE_SERVER_URL || "https://nexus-gateway-mjnt.onrender.com").replace(/\/$/, "");
+
 const api = axios.create({
-
- baseURL:
- import.meta.env.VITE_SERVER_URL,
-
- withCredentials:true
-
+  baseURL: serverUrl,
+  withCredentials: true
 });
 
 api.interceptors.response.use(
