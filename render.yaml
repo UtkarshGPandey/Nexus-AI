@@ -1,13 +1,15 @@
 services:
-  # 0. Redis Instance
+  # 0. Redis Instance (Free Plan)
   - type: redis
     name: nexus-redis
+    plan: free
     ipAllowList: []
 
-  # 1. API Gateway
+  # 1. API Gateway (Free Plan)
   - type: web
     name: nexus-gateway
     env: docker
+    plan: free
     dockerContext: ./backend
     dockerfilePath: gateway/Dockerfile
     envVars:
@@ -29,10 +31,11 @@ services:
       - key: FRONTEND_URL
         sync: false
 
-  # 2. Auth Service
+  # 2. Auth Service (Free Plan)
   - type: web
     name: nexus-auth
     env: docker
+    plan: free
     dockerContext: ./backend
     dockerfilePath: services/auth/Dockerfile
     envVars:
@@ -48,10 +51,11 @@ services:
       - key: INTERNAL_API_KEY
         sync: false
 
-  # 3. Chat Service
+  # 3. Chat Service (Free Plan)
   - type: web
     name: nexus-chat
     env: docker
+    plan: free
     dockerContext: ./backend
     dockerfilePath: services/chat/Dockerfile
     envVars:
@@ -60,10 +64,11 @@ services:
       - key: MONGODB_URL
         sync: false
 
-  # 4. Agent Service
+  # 4. Agent Service (Free Plan)
   - type: web
     name: nexus-agent
     env: docker
+    plan: free
     dockerContext: ./backend
     dockerfilePath: services/agent/Dockerfile
     envVars:
@@ -105,10 +110,11 @@ services:
       - key: AWS_BUCKET_NAME
         sync: false
 
-  # 5. Billing Service
+  # 5. Billing Service (Free Plan)
   - type: web
     name: nexus-billing
     env: docker
+    plan: free
     dockerContext: ./backend
     dockerfilePath: services/billing/Dockerfile
     envVars:
@@ -125,10 +131,11 @@ services:
       - key: RAZORPAY_KEY_SECRET
         sync: false
 
-  # 6. Frontend Static Site
+  # 6. Frontend Static Site (Free Plan)
   - type: web
     name: nexus-frontend
     env: static
+    plan: free
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: ./frontend/dist
     routes:
