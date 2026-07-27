@@ -160,7 +160,7 @@ export const verifyPayment = async (req, res) => {
 
         await payment.save();
 
-        const authUrl = resolveServiceUrl(process.env.AUTH_SERVICE, "http://localhost:8001");
+        const authUrl = resolveServiceUrl(process.env.AUTH_SERVICE, "https://nexus-auth-wxhe.onrender.com", "http://localhost:8001");
 
         await axios.patch(
           `${authUrl}/internal/update-plan`,

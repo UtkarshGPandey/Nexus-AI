@@ -11,7 +11,7 @@ export const deductCredits = async (
 
     try {
 
-    const authUrl = resolveServiceUrl(process.env.AUTH_SERVICE, "http://localhost:8001");
+    const authUrl = resolveServiceUrl(process.env.AUTH_SERVICE, "https://nexus-auth-wxhe.onrender.com", "http://localhost:8001");
 
     if (!userId || userId === "guest_user") return;
 

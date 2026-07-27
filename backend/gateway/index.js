@@ -62,10 +62,10 @@ app.get("/api/docs/try", (req, res) => {
 
 import { resolveServiceUrl, isProduction } from "../shared/resolveServiceUrl.js";
 
-const getAuthServiceUrl = () => resolveServiceUrl(process.env.AUTH_SERVICE, "http://localhost:8001");
-const getChatServiceUrl = () => resolveServiceUrl(process.env.CHAT_SERVICE, "http://localhost:8002");
-const getAgentServiceUrl = () => resolveServiceUrl(process.env.AGENT_SERVICE, "http://localhost:8003");
-const getBillingServiceUrl = () => resolveServiceUrl(process.env.BILLING_SERVICE, "http://localhost:8004");
+const getAuthServiceUrl = () => resolveServiceUrl(process.env.AUTH_SERVICE, "https://nexus-auth-wxhe.onrender.com", "http://localhost:8001");
+const getChatServiceUrl = () => resolveServiceUrl(process.env.CHAT_SERVICE, "https://nexus-chat-xcye.onrender.com", "http://localhost:8002");
+const getAgentServiceUrl = () => resolveServiceUrl(process.env.AGENT_SERVICE, "https://nexus-agent-7hh2.onrender.com", "http://localhost:8003");
+const getBillingServiceUrl = () => resolveServiceUrl(process.env.BILLING_SERVICE, "https://nexus-billing.onrender.com", "http://localhost:8004");
 
 app.all("/api/auth/logout", async (req, res) => {
   try {
@@ -81,8 +81,8 @@ app.all("/api/auth/logout", async (req, res) => {
     }
     res.clearCookie("session", {
       httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? "none" : "lax",
+      secure: isProduction(),
+      sameSite: isProduction() ? "none" : "lax",
       path: "/"
     });
     res.clearCookie("session", { path: "/" });

@@ -5,7 +5,7 @@ export const getConversationHistory = async (conversationId) => {
   if (!conversationId) return [];
 
   try {
-    const chatUrl = resolveServiceUrl(process.env.CHAT_SERVICE, "http://localhost:8002");
+    const chatUrl = resolveServiceUrl(process.env.CHAT_SERVICE, "https://nexus-chat-xcye.onrender.com", "http://localhost:8002");
 
     const response = await axios.get(`${chatUrl}/get-messages/${conversationId}`, {
       timeout: 3500
