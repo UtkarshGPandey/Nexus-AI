@@ -60,9 +60,17 @@ app.get("/api/docs/try", (req, res) => {
   res.type("html").send(tryHTML);
 });
 
-app.use("/api/auth", proxy(process.env.AUTH_SERVICE || "http://nexus-auth:8001", {
+const getAuthServiceUrl = () => {
+  const envUrl = process.env.AUTH_SERVICE || "";
+  if (!envUrl || envUrl.includes("nexus-auth:") || envUrl.includes("localhost:8001")) {
+    return "https://nexus-auth-wxhe.onrender.com";
+  }
+  return envUrl;
+};
+
+app.use("/api/auth", proxy(getAuthServiceUrl, {
   proxyReqPathResolver: (req) => {
-    console.log("🔀 Gateway proxying auth request:", req.method, req.url);
+    console.log("🔀 Gateway proxying auth request to", getAuthServiceUrl(), ":", req.method, req.url);
     return req.url;
   }
 }));
