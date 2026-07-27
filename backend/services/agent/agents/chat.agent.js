@@ -8,18 +8,12 @@ import { deductCredits } from "../utils/deductCredits.js";
 export const chatAgent =
 async(state)=>{
 
-await checkAgentLimit(
-    state.userId,
-    "chat"
-  );
-
-   await deductCredits(
-
-        state.userId,
-
-        "chat"
-
-    );
+  try {
+    await checkAgentLimit(state.userId, "chat");
+    await deductCredits(state.userId, "chat");
+  } catch (err) {
+    console.warn("Credit check/deduction warning:", err.message);
+  }
 
 
  const llm =

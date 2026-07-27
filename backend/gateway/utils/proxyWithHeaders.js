@@ -8,6 +8,9 @@ export const proxyWithUser = (serviceUrlGetter) => {
     },
     {
       proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
+        if (srcReq.headers.authorization) {
+          proxyReqOpts.headers["authorization"] = srcReq.headers.authorization;
+        }
         if (srcReq.user) {
           proxyReqOpts.headers["x-user-id"] = srcReq.user.userId;
           proxyReqOpts.headers["x-user-email"] = srcReq.user.email;
