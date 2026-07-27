@@ -150,8 +150,9 @@ services:
         sync: false
 
   # 6. Frontend Static Site
-  - type: static
+  - type: web
     name: nexus-frontend
+    env: static
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: ./frontend/dist
     routes:
