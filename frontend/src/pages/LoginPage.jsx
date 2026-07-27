@@ -50,13 +50,7 @@ export default function LoginPage() {
     try {
       setLoading(true);
       setError("");
-      let result;
-      try {
-        result = await signInWithPopup(auth, googleProvider);
-      } catch (popupErr) {
-        console.warn("Popup failed, falling back to redirect:", popupErr);
-        return await signInWithRedirect(auth, googleProvider);
-      }
+      const result = await signInWithPopup(auth, googleProvider);
       if (result?.user) {
         const token = await result.user.getIdToken();
         await login(token);
