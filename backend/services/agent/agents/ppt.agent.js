@@ -269,7 +269,7 @@ export const pptAgent = async (state) => {
       await deductCredits(
         state.userId,
         "ppt",
-        { email: state.userEmail }
+        { email: state.userEmail, sessionId: state.sessionId }
 
     ); 
     const llm = getModel("ppt");

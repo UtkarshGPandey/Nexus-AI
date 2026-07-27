@@ -21,6 +21,7 @@ export const protect = async (req, res, next) => {
     }
 
     req.user = JSON.parse(session);
+    req.sessionId = sessionId;
     next();
   } catch (error) {
     return res.status(500).json({ message: error.message });

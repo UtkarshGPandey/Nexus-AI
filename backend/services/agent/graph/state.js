@@ -15,6 +15,9 @@ Annotation.Root({
   userEmail:
   Annotation(),
 
+  sessionId:
+  Annotation(),
+
   agent:
   Annotation(),
 

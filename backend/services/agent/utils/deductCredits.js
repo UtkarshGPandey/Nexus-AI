@@ -24,6 +24,9 @@ export const deductCredits = async (
     if (options.email) {
       headers["x-user-email"] = options.email;
     }
+    if (options.sessionId) {
+      headers["x-session-id"] = options.sessionId;
+    }
 
     await axios.patch(
       `${authUrl}/internal/deduct-credits`,

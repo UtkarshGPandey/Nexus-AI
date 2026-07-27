@@ -6,7 +6,7 @@ import { getConversationHistory } from "../utils/getConv.js";
 export const codingAgent = async (state) => {
   try {
     await checkAgentLimit(state.userId, "coding");
-    await deductCredits(state.userId, "coding", { email: state.userEmail });
+    await deductCredits(state.userId, "coding", { email: state.userEmail, sessionId: state.sessionId });
 
 function cleanCode(code = "") {
   return code

@@ -290,8 +290,9 @@ export const deductCredits = async (req, res) => {
   try {
     await ensureStorageReady();
 
-    const { userId, agent } = req.body;
+    const { userId, agent, sessionId: bodySessionId } = req.body;
     const userEmail = req.headers["x-user-email"];
+    const sessionId = req.headers["x-session-id"] || bodySessionId;
 
     const COST = {
       chat: 1,
@@ -340,8 +341,6 @@ export const deductCredits = async (req, res) => {
     user.credits -= requiredCredits;
     await user.save();
 
-    const sessionId = await redis.get(`user-session:${user._id}`);
-
     if (sessionId) {
       await redis.set(
         `session:${sessionId}`,
@@ -357,6 +356,7 @@ export const deductCredits = async (req, res) => {
         "EX",
         60 * 60 * 24 * 7
       );
+      await redis.set(`user-session:${user._id}`, sessionId, "EX", 60 * 60 * 24 * 7);
     }
 
     return res.json({

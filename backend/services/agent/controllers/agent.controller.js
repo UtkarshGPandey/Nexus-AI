@@ -29,6 +29,7 @@ export const chat = async (req, res, next) => {
       conversationId,
       userId: req.headers["x-user-id"] || req.body?.userId || "guest_user",
       userEmail: req.headers["x-user-email"] || "",
+      sessionId: req.headers["x-session-id"] || "",
       agent,
       file: req.file
     });

@@ -19,6 +19,9 @@ export const proxyWithUser = (serviceUrlGetter) => {
           proxyReqOpts.headers["x-user-email"] = srcReq.user.email || "";
           proxyReqOpts.headers["x-user-avatar"] = srcReq.user.avatar || "";
         }
+        if (srcReq.sessionId) {
+          proxyReqOpts.headers["x-session-id"] = srcReq.sessionId;
+        }
         return proxyReqOpts;
       },
       proxyErrorHandler: (err, res, next) => {

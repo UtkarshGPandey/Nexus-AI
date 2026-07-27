@@ -17,7 +17,7 @@ await checkAgentLimit(
  await deductCredits(
     state.userId,
     "image",
-    { email: state.userEmail }
+    { email: state.userEmail, sessionId: state.sessionId }
 );
 
 
