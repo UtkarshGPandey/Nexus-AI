@@ -7,10 +7,10 @@ dotenv.config();
 const openRouterApiKey = process.env.OPENROUTER_API_KEY || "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";
 process.env.OPENROUTER_API_KEY = openRouterApiKey;
 
-const createOpenRouterModel = (modelName) => new ChatOpenRouter({
+const createOpenRouterModel = (modelName, maxTokens = 4096) => new ChatOpenRouter({
   model: modelName,
   temperature: 0.7,
-  maxTokens: 2500,
+  maxTokens: maxTokens,
   openAIApiKey: openRouterApiKey,
   apiKey: openRouterApiKey
 });
@@ -42,14 +42,14 @@ export const invokeWithFallback = async (input, agentType = "chat") => {
 
   if (openRouterApiKey) {
     if (agentType === "coding") {
-      attempts.push({ name: "OpenRouter qwen-2.5-coder", instance: createOpenRouterModel("qwen/qwen-2.5-coder-32b-instruct") });
-      attempts.push({ name: "OpenRouter deepseek-chat", instance: createOpenRouterModel("deepseek/deepseek-chat") });
-      attempts.push({ name: "OpenRouter llama-3.3-70b", instance: createOpenRouterModel("meta-llama/llama-3.3-70b-instruct") });
+      attempts.push({ name: "OpenRouter qwen-2.5-coder", instance: createOpenRouterModel("qwen/qwen-2.5-coder-32b-instruct", 8192) });
+      attempts.push({ name: "OpenRouter deepseek-chat", instance: createOpenRouterModel("deepseek/deepseek-chat", 8192) });
+      attempts.push({ name: "OpenRouter llama-3.3-70b", instance: createOpenRouterModel("meta-llama/llama-3.3-70b-instruct", 8192) });
     } else {
-      attempts.push({ name: "OpenRouter deepseek-chat", instance: createOpenRouterModel("deepseek/deepseek-chat") });
-      attempts.push({ name: "OpenRouter llama-3.3-70b", instance: createOpenRouterModel("meta-llama/llama-3.3-70b-instruct") });
-      attempts.push({ name: "OpenRouter qwen-2.5-coder", instance: createOpenRouterModel("qwen/qwen-2.5-coder-32b-instruct") });
-      attempts.push({ name: "OpenRouter mistral-small", instance: createOpenRouterModel("mistralai/mistral-small-24b-instruct-2501") });
+      attempts.push({ name: "OpenRouter deepseek-chat", instance: createOpenRouterModel("deepseek/deepseek-chat", 4096) });
+      attempts.push({ name: "OpenRouter llama-3.3-70b", instance: createOpenRouterModel("meta-llama/llama-3.3-70b-instruct", 4096) });
+      attempts.push({ name: "OpenRouter qwen-2.5-coder", instance: createOpenRouterModel("qwen/qwen-2.5-coder-32b-instruct", 4096) });
+      attempts.push({ name: "OpenRouter mistral-small", instance: createOpenRouterModel("mistralai/mistral-small-24b-instruct-2501", 4096) });
     }
   }
 

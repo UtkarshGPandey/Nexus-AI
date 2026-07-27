@@ -206,35 +206,32 @@ Only interactive logic.
 No unnecessary functions.
 
 =========================
-OUTPUT
+OUTPUT GUIDELINES
 =========================
 
-If intent is CODE_GENERATION
+If intent is CODE_GENERATION:
 
-Return ONLY the code files using the FILE: filename format. 
-DO NOT include any conversational text or markdown outside of the files.
-Example output:
+- You MUST return complete, un-truncated, production-grade files using the FILE: filename format.
+- DO NOT cut off HTML or CSS mid-tag or mid-statement. Write complete code for index.html, style.css, and script.js.
+- DO NOT include conversational intro/outro text. Output ONLY the FILE: blocks.
+
+Example output format:
 FILE: index.html
-<html>...</html>
+<!DOCTYPE html>
+<html lang="en">
+...
+</html>
 
 FILE: style.css
-body {...}
+:root { ... }
+...
 
-If intent is REVIEW / EXPLAIN / DEBUG
+FILE: script.js
+document.addEventListener("DOMContentLoaded", () => { ... });
 
-Return Markdown only.
+If intent is REVIEW / EXPLAIN / DEBUG:
 
-Do NOT generate project files.
-
-=========================
-TOKEN BUDGET
-=========================
-
-Maximum ~2000 output tokens.
-
-Prefer concise but beautiful code.
-
-Generate only what is required.
+Return Markdown only. Do NOT generate project files.
 `;
 
   if (previousCodeContext) {
