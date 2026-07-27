@@ -7,54 +7,34 @@ import redis from "../../../shared/redis/redis.js";
 import { app } from "../config/firebase.js";
 
 
-export const login = async (
-  req,
-  res
-) => {
-
+export const login = async (req, res) => {
   try {
-
-
     const { token } = req.body;
+    console.log("🔑 Login request received with token length:", token?.length);
 
-    const decoded =
-      await getAuth(app)
-        .verifyIdToken(token);
-
-    console.log(decoded);
-
-
-    let user =
-      await User.findOne({
-        firebaseUid:
-          decoded.uid,
-      });
-
-    if (!user) {
-
-      user =
-        await User.create({
-
-          firebaseUid:
-            decoded.uid,
-
-          email:
-            decoded.email,
-
-          name:
-            decoded.name,
-
-          avatar:
-            decoded.picture,
-
-          provider:
-            decoded.firebase
-              ?.sign_in_provider,
-        });
+    if (!token) {
+      return res.status(400).json({ message: "No token provided" });
     }
 
-    const sessionId =
-      crypto.randomUUID();
+    const decoded = await getAuth(app).verifyIdToken(token);
+    console.log("✅ Token verified for user:", decoded.email);
+
+    let user = await User.findOne({
+      firebaseUid: decoded.uid,
+    });
+
+    if (!user) {
+      user = await User.create({
+        firebaseUid: decoded.uid,
+        email: decoded.email,
+        name: decoded.name || decoded.email?.split("@")[0],
+        avatar: decoded.picture || "",
+        provider: decoded.firebase?.sign_in_provider || "google.com",
+      });
+      console.log("👤 New user created in DB:", user.email);
+    }
+
+    const sessionId = crypto.randomUUID();
 
     await redis.set(
       `user-session:${user._id}`,
@@ -64,28 +44,17 @@ export const login = async (
     );
 
     await redis.set(
-
       `session:${sessionId}`,
-
       JSON.stringify({
-
-        userId:
-          user._id,
-
-        email:
-          user.email,
-        avatar:
-          user.avatar,
+        userId: user._id,
+        email: user.email,
+        avatar: user.avatar,
         name: user.name,
         plan: user.plan,
         credits: user.credits,
         totalCredits: user.totalCredits
-
-
       }),
-
       "EX",
-
       60 * 60 * 24 * 7
     );
 
@@ -102,12 +71,15 @@ export const login = async (
       }
     );
 
+    console.log("🎉 Session cookie created for:", user.email);
+
     return res.json({
       success: true,
       user,
     });
 
   } catch (error) {
+    console.error("❌ Login error in auth controller:", error);
     return res
       .status(401)
       .json({
