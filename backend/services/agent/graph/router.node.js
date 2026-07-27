@@ -60,16 +60,13 @@ if(state.file){
 }
 
 
- const llm =
- getModel("router");
-
- const result =
- await llm.invoke(`
-
+  let chosenAgent = "chat";
+  try {
+    const llm = getModel("router");
+    const result = await llm.invoke(`
 You are an agent router.
 
 Available agents:
-
 - chat
 - search
 - coding
@@ -78,57 +75,28 @@ Available agents:
 - image 
 
 Rules:
+chat: General conversation, explanations, learning, questions.
+search: Current events, latest information, news, internet lookup.
+coding: Generate code, debug code, build projects, architecture.
+pdf: Questions about generating PDFs.
+ppt: Questions about generating PPTs.
 
-chat:
-General conversation,
-explanations,
-learning,
-questions.
-
-search:
-Current events,
-latest information,
-news,
-recent developments,
-internet lookup.
-
-coding:
-Generate code,
-debug code,
-build projects,
-architecture,
-API design.
-
-pdf:
-Questions about generate PDFs
-or document context.
-
-ppt:
-Questions about generate ppts
-or ppt context.
-
-Return ONLY one word:
-
-chat
-search
-coding
-pdf
+Return ONLY one word: chat, search, coding, pdf, ppt, image.
 
 User Query:
-
 ${state.prompt}
+`);
+    const parsed = result?.content?.trim()?.toLowerCase();
+    if (parsed && ["chat", "search", "coding", "pdf", "ppt", "image"].includes(parsed)) {
+      chosenAgent = parsed;
+    }
+  } catch (err) {
+    console.warn("Router LLM warning, defaulting to chat:", err.message);
+  }
 
- `);
-
- return {
-
-  ...state,
-
-  agent:
-  result.content
-   .trim()
-   .toLowerCase()
-
- };
+  return {
+    ...state,
+    agent: chosenAgent
+  };
 
 };
