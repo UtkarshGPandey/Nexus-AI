@@ -5,7 +5,7 @@ import { getAuth, GithubAuthProvider, GoogleAuthProvider } from "firebase/auth";
 // https://firebase.google.com/docs/web/setup#available-libraries
 
 const firebaseConfig = {
-  apiKey: (import.meta.env.VITE_FIREBASE_API_KEY || "").trim(),
+  apiKey: (import.meta.env.VITE_FIREBASE_API_KEY || "").replace(/\s+/g, ""),
 authDomain: "nexus-ai-ed8bf.firebaseapp.com",
   projectId: "nexus-ai-ed8bf",
   storageBucket: "nexus-ai-ed8bf.firebasestorage.app",
