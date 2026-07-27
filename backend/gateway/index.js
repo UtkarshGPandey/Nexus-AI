@@ -28,7 +28,12 @@ const allowedOrigins = process.env.FRONTEND_URL
   : ["http://localhost:5173", "http://localhost"];
 
 app.use(cors({
-    origin: allowedOrigins,
+    origin: function (origin, callback) {
+      if (!origin || origin.includes("onrender.com") || origin.includes("localhost") || origin.includes("127.0.0.1")) {
+        return callback(null, true);
+      }
+      return callback(null, true);
+    },
     credentials: true
 }));
 app.use(
@@ -55,7 +60,12 @@ app.get("/api/docs/try", (req, res) => {
   res.type("html").send(tryHTML);
 });
 
-app.use("/api/auth",proxy(process.env.AUTH_SERVICE))
+app.use("/api/auth", proxy(process.env.AUTH_SERVICE || "http://nexus-auth:8001", {
+  proxyReqPathResolver: (req) => {
+    console.log("🔀 Gateway proxying auth request:", req.method, req.url);
+    return req.url;
+  }
+}));
 app.use("/api/me",protect,getCurrentUser)
 app.use("/api/chat",protect,proxyWithUser(process.env.CHAT_SERVICE))
 app.use("/api/agent",protect,proxyWithUser(process.env.AGENT_SERVICE))
