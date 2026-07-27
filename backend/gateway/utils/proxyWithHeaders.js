@@ -12,8 +12,11 @@ export const proxyWithUser = (serviceUrlGetter) => {
           proxyReqOpts.headers["authorization"] = srcReq.headers.authorization;
         }
         if (srcReq.user) {
-          proxyReqOpts.headers["x-user-id"] = srcReq.user.userId;
-          proxyReqOpts.headers["x-user-email"] = srcReq.user.email;
+          const uId = srcReq.user.userId || srcReq.user._id || srcReq.user.id || "";
+          if (uId) {
+            proxyReqOpts.headers["x-user-id"] = uId.toString();
+          }
+          proxyReqOpts.headers["x-user-email"] = srcReq.user.email || "";
           proxyReqOpts.headers["x-user-avatar"] = srcReq.user.avatar || "";
         }
         return proxyReqOpts;

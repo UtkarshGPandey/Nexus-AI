@@ -33,7 +33,7 @@ export const chat = async (req, res, next) => {
     const result = await graph.invoke({
       prompt,
       conversationId,
-      userId: req.headers["x-user-id"],
+      userId: req.headers["x-user-id"] || req.body?.userId || "guest_user",
       agent,
       file: req.file
     });

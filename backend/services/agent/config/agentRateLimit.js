@@ -15,8 +15,9 @@ const LIMITS = {
 export const checkAgentLimit = async (userId, agent) => {
 
   const max = LIMITS[agent] ?? LIMITS.chat;
+  const safeId = (userId && userId !== "undefined") ? userId : "guest_user";
 
-  const key = `rate:${agent}:${userId}`;
+  const key = `rate:${agent}:${safeId}`;
 
   const count = await redis.incr(key);
 
