@@ -4,9 +4,8 @@ import { getAuth, GithubAuthProvider, GoogleAuthProvider } from "firebase/auth";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
-// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey:import.meta.env.VITE_FIREBASE_API_KEY ,
+  apiKey: (import.meta.env.VITE_FIREBASE_API_KEY || "").trim(),
 authDomain: "nexus-ai-ed8bf.firebaseapp.com",
   projectId: "nexus-ai-ed8bf",
   storageBucket: "nexus-ai-ed8bf.firebasestorage.app",
