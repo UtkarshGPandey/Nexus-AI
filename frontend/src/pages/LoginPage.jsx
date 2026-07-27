@@ -16,8 +16,14 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
 
   const login = async (token) => {
-    const { data } = await api.post("/api/auth/login", { token });
-    dispatch(setUserData(data.user));
+    try {
+      const { data } = await api.post("/api/auth/login", { token });
+      dispatch(setUserData(data.user));
+      window.location.href = "/";
+    } catch (err) {
+      console.error("Backend login error:", err);
+      setError(err?.response?.data?.message || err?.message || "Backend login error");
+    }
   };
 
   useEffect(() => {
