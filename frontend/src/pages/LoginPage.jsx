@@ -49,10 +49,21 @@ export default function LoginPage() {
     try {
       setLoading(true);
       setError("");
-      await signInWithRedirect(auth, googleProvider);
+      let result;
+      try {
+        result = await signInWithPopup(auth, googleProvider);
+      } catch (popupErr) {
+        console.warn("Popup failed, falling back to redirect:", popupErr);
+        return await signInWithRedirect(auth, googleProvider);
+      }
+      if (result?.user) {
+        const token = await result.user.getIdToken();
+        await login(token);
+      }
     } catch (err) {
       console.error("Google login error:", err);
       setError(err?.response?.data?.message || err?.message || "Login failed. Please try again.");
+    } finally {
       setLoading(false);
     }
   };
