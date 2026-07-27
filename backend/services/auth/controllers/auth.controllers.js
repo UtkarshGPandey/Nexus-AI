@@ -330,13 +330,9 @@ export const deductCredits = async (req, res) => {
         }
 
         if (!user) {
-          user = await User.findOne().sort({ createdAt: -1 });
-        }
-
-        if (!user) {
-          return res.status(200).json({
-            success: true,
-            message: "No user found in DB, proceeding with demo mode"
+          return res.status(404).json({
+            success: false,
+            message: "User not found. Please log in again."
           });
         }
 
