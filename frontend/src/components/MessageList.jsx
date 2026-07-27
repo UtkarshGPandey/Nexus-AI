@@ -9,75 +9,87 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { ArrowDown, Code, FileText, Lightbulb, Sparkles, Bot } from "lucide-react";
 function NeuralPulse() {
   return (
-    <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
-      {[0, 0.45, 0.9].map((delay, i) => (
+    <div className="relative w-8 h-8 flex items-center justify-center shrink-0">
+      {/* Outer sweeping radar/pulse rings */}
+      {[0, 0.6, 1.2].map((delay, i) => (
         <motion.span
           key={i}
-          className="absolute inset-0 rounded-full border border-cyan-400/30"
-          initial={{ scale: 0.3, opacity: 0.55 }}
-          animate={{ scale: 1.7, opacity: 0 }}
+          className="absolute inset-0 rounded-full border border-[var(--accent)]"
+          initial={{ scale: 0.5, opacity: 0 }}
+          animate={{ scale: 2, opacity: [0, 0.8, 0] }}
           transition={{
-            duration: 1.8,
+            duration: 2,
             repeat: Infinity,
             delay,
-            ease: "easeOut",
+            ease: "cubic-bezier(0.4, 0, 0.2, 1)", // Standard Tailwind ease-out
           }}
         />
       ))}
-      <motion.span
-        className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-[#14b4dc] to-[#0d9488]"
-        style={{ boxShadow: "0 0 14px rgba(125,211,252,0.55)" }}
-        animate={{ scale: [1, 1.25, 1] }}
-        transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-      />
+      {/* Inner glowing orb */}
+      <motion.div
+        className="relative w-3 h-3 rounded-full bg-[var(--accent)]"
+        style={{ boxShadow: "0 0 15px 2px var(--accent-glow)" }}
+        animate={{ scale: [1, 1.3, 1], opacity: [0.8, 1, 0.8] }}
+        transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <div className="absolute inset-0 rounded-full bg-white opacity-50 blur-[1px]" />
+      </motion.div>
     </div>
   );
 }
 
-const THINKING_LABELS = ["Thinking", "Analyzing", "Reasoning", "Generating"];
+const THINKING_STEPS = [
+  "Analyzing context and prompt...",
+  "Formulating solution architecture...",
+  "Generating response and code...",
+  "Finalizing output..."
+];
 
 function GeneratingIndicator() {
-  const [labelIndex, setLabelIndex] = useState(0);
+  const [stepIndex, setStepIndex] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setLabelIndex((prev) => (prev + 1) % THINKING_LABELS.length);
-    }, 1800);
+      setStepIndex((prev) => (prev + 1) % THINKING_STEPS.length);
+    }, 2500);
     return () => clearInterval(interval);
   }, []);
 
-  const label = THINKING_LABELS[labelIndex];
-
   return (
-    <div className="flex items-center gap-3 max-w-[72%] py-1">
-      <NeuralPulse />
-      <div className="flex overflow-hidden">
+    <div className="flex flex-col gap-3 max-w-[85%] py-3">
+      <div className="flex items-center gap-3">
+        <NeuralPulse />
         <AnimatePresence mode="wait">
           <motion.div
-            key={label}
-            className="flex"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
+            key={stepIndex}
+            initial={{ opacity: 0, x: -10, filter: "blur(4px)" }}
+            animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, x: 10, filter: "blur(4px)" }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="text-[13.5px] font-semibold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-slate-200 to-slate-500"
           >
-            {label.split("").map((ch, i) => (
-              <motion.span
-                key={i}
-                className="text-[13px] font-medium tracking-wide text-slate-400"
-                animate={{ opacity: [0.3, 1, 0.3] }}
-                transition={{
-                  duration: 1.4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: i * 0.07,
-                }}
-              >
-                {ch}
-              </motion.span>
-            ))}
+            {THINKING_STEPS[stepIndex]}
           </motion.div>
         </AnimatePresence>
+      </div>
+
+      {/* Sweeping OLED Cyan Gradient Skeleton Lines */}
+      <div className="flex flex-col gap-2.5 pl-[44px] w-full max-w-[320px]">
+        {[100, 85, 45].map((width, i) => (
+          <div key={i} className="h-[8px] rounded-full bg-white/[0.04] overflow-hidden relative shadow-inner" style={{ width: `${width}%` }}>
+            <motion.div
+              className="absolute top-0 bottom-0 left-0 w-[60%] bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-60"
+              initial={{ x: "-100%" }}
+              animate={{ x: "200%" }}
+              transition={{
+                duration: 1.5,
+                repeat: Infinity,
+                ease: "linear",
+                delay: i * 0.15
+              }}
+            />
+          </div>
+        ))}
       </div>
     </div>
   );

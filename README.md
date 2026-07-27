@@ -26,7 +26,7 @@
 - [Environment Variables](#-environment-variables)
 - [Getting Started](#-getting-started)
 - [API Reference](#-api-reference)
-- [Swagger Docs](#-swagger-docs)
+- [API Documentation](#-api-documentation)
 - [Agent System](#-agent-system)
 - [Credit & Billing System](#-credit--billing-system)
 - [Authentication & Security](#-authentication--security)
@@ -125,8 +125,7 @@ graph TB
 | 📋 **Message Actions** | Per-message icon-only hover toolbar with Copy, Regenerate (re-call agent with preceding user prompt), and Delete with two-click confirmation (persisted to backend) |
 | ⬇️ **Scroll-to-Bottom** | Floating button that appears when the user scrolls up in a long conversation, with smooth-scroll back to latest messages and smart auto-scroll pausing |
 | 🎛️ **Custom Scrollbar** | Thin 6px Antigravity-style scrollbar with cyan-tinted thumb that brightens on hover/active, styled via `nexus-scrollbar` CSS class |
-| 📖 **Swagger API Docs** | Interactive OpenAPI 3.0 documentation served at `/api/docs` with Deep Ocean themed Swagger UI |
-| 🌓 **Light/Dark Theme** | Theme toggle on main app navbar and API docs pages with localStorage persistence |
+| 📖 **Custom API Docs** | Interactive OpenAPI 3.0 documentation served at `/api/docs` with a custom three-panel layout (sidebar search, schema browser, multi-language code tabs) and a separate try-it-out page at `/api/docs/try` |
 
 ---
 
@@ -151,7 +150,7 @@ graph TB
 | Document Gen | PDFKit, PPTXGenJS |
 | File Upload | Multer |
 | Security | Helmet, CORS, HttpOnly Cookies, HMAC-SHA256 |
-| API Documentation | Swagger UI (swagger-jsdoc, swagger-ui-express) |
+| API Documentation | Custom OpenAPI 3.0 docs (swagger-jsdoc, vanilla JS/HTML) |
 | Gateway Proxy | express-http-proxy |
 | Containerization | Docker Compose |
 
@@ -185,7 +184,7 @@ nexus-ai/
 │   │   └── redis/
 │   │       └── redis.js             # Shared Redis client (ioredis)
 │   ├── gateway/                     # API Gateway (:8000)
-│   │   ├── index.js                 # Express server, proxy routing, Swagger UI
+│   │   ├── index.js                 # Express server, proxy routing, custom API docs
 │   │   ├── Dockerfile
 │   │   ├── config/
 │   │   │   ├── swagger.js            # OpenAPI 3.0 spec configuration
@@ -506,7 +505,7 @@ All requests go through the **API Gateway** at `http://localhost:8000`.
 
 ---
 
-## 📖 Swagger Docs
+## 📖 API Documentation
 
 Interactive API documentation is available in two formats:
 
@@ -522,7 +521,7 @@ A fully custom three-panel documentation page — left sidebar navigation groupe
 - **Hover permalinks** — `#` icon appears on hover next to endpoint paths for easy sharing
 - **Loading skeleton** — Styled placeholder while the spec is fetching
 - **Nested schema expansion** — Click any `$ref` schema link to expand its properties inline with indentation
-- Deep Ocean themed with Inter + system font stack (Apple/Segoe UI) for headings, JetBrains Mono for code, scroll-based active section tracking
+- Deep Ocean / Light themed with Inter + system font stack (Apple/Segoe UI) for headings, JetBrains Mono for code, scroll-based active section tracking, and light/dark mode toggle with `localStorage` persistence
 
 ### Try It Out (Interactive testing)
 ```

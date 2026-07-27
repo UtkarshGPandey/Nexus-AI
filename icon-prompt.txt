@@ -1,0 +1,30 @@
+Design a professional logo/favicon for **NexusAI**, a distributed multi-agent AI platform with microservices orchestration. The platform has a deep ocean / cyberpunk dark theme with cyan accents, and also supports a clean light theme.
+
+**Style & Vibe:**
+- Futuristic, sleek, minimal — think Perplexity AI + Stripe + linear.app
+- Symbolic of "nexus" (a connection point / center of a network) + AI (neural / intelligence)
+- Must work both as a large logo (512x512+) and a tiny favicon (32x32)
+- Should have a transparent background version for the dark theme favicon and a white/dark background version for light theme
+- Avoid generic AI brain/robot/clipart looks
+
+**Color Palette:**
+- Primary: Cyan `#14b4dc` (dark theme) / `#0891b2` (light theme)
+- Secondary: Deep navy `#03070c` / `#07111a`
+- Accent: Teal `#0d9488`
+- Should look equally good on dark backgrounds (dark navy) and light backgrounds (white/light gray `#f8fafc`)
+
+**Symbol Ideas (pick one or combine):**
+1. A stylized "N" made of connected nodes/dots (representing "nexus" + distributed agents)
+2. A hexagonal or diamond shape with a glowing center point (representing a hub/nexus)
+3. Interlocking rings or orbits with a center node (representing multi-agent orchestration)
+4. A minimal geometric abstraction of connection points with flowing lines
+
+**Format & Usage:**
+- Need an SVG version for the favicon (to replace the current purple sparkle SVG)
+- Need a high-res PNG version for the logo (the brand mark, not the full wordmark)
+- The wordmark/lockup is NOT needed — just the icon/mark itself
+
+**Output:**
+- Generate 3–4 distinct concepts as SVG files, each with a brief rationale
+- Each SVG should be scalable (viewBox 0 0 100 100 or 0 0 48 48)
+- Clean, production-ready code — no nested masks or filter mess

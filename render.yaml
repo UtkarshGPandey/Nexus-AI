@@ -1,0 +1,171 @@
+services:
+  # 1. API Gateway
+  - type: web
+    name: nexus-gateway
+    env: docker
+    dockerContext: ./backend
+    dockerfilePath: gateway/Dockerfile
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: nexus-redis
+          property: connectionString
+      - key: AUTH_SERVICE
+        fromService:
+          type: web
+          name: nexus-auth
+          property: url
+      - key: CHAT_SERVICE
+        fromService:
+          type: web
+          name: nexus-chat
+          property: url
+      - key: AGENT_SERVICE
+        fromService:
+          type: web
+          name: nexus-agent
+          property: url
+      - key: BILLING_SERVICE
+        fromService:
+          type: web
+          name: nexus-billing
+          property: url
+      - key: FRONTEND_URL
+        sync: false
+
+  # 2. Auth Service
+  - type: web
+    name: nexus-auth
+    env: docker
+    dockerContext: ./backend
+    dockerfilePath: services/auth/Dockerfile
+    envVars:
+      - key: PORT
+        value: 8001
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: nexus-redis
+          property: connectionString
+      - key: MONGODB_URL
+        sync: false
+      - key: INTERNAL_API_KEY
+        sync: false
+
+  # 3. Chat Service
+  - type: web
+    name: nexus-chat
+    env: docker
+    dockerContext: ./backend
+    dockerfilePath: services/chat/Dockerfile
+    envVars:
+      - key: PORT
+        value: 8002
+      - key: MONGODB_URL
+        sync: false
+
+  # 4. Agent Service
+  - type: web
+    name: nexus-agent
+    env: docker
+    dockerContext: ./backend
+    dockerfilePath: services/agent/Dockerfile
+    envVars:
+      - key: PORT
+        value: 8003
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: nexus-redis
+          property: connectionString
+      - key: MONGODB_URL
+        sync: false
+      - key: CHAT_SERVICE
+        fromService:
+          type: web
+          name: nexus-chat
+          property: url
+      - key: AUTH_SERVICE
+        fromService:
+          type: web
+          name: nexus-auth
+          property: url
+      - key: GATEWAY_URL
+        fromService:
+          type: web
+          name: nexus-gateway
+          property: url
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_BUCKET_NAME
+        sync: false
+
+  # 5. Billing Service
+  - type: web
+    name: nexus-billing
+    env: docker
+    dockerContext: ./backend
+    dockerfilePath: services/billing/Dockerfile
+    envVars:
+      - key: PORT
+        value: 8004
+      - key: MONGODB_URL
+        sync: false
+      - key: AUTH_SERVICE
+        fromService:
+          type: web
+          name: nexus-auth
+          property: url
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+
+  # 6. Frontend Static Site
+  - type: static
+    name: nexus-frontend
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_SERVER_URL
+        fromService:
+          type: web
+          name: nexus-gateway
+          property: url
+      - key: VITE_RAZORPAY_KEY
+        sync: false
+
+# Managed Redis Instance
+services:
+  - type: redis
+    name: nexus-redis
+    ipAllowList: []
