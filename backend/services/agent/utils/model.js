@@ -4,6 +4,15 @@ import { ChatOpenRouter } from "@langchain/openrouter";
 import dotenv from "dotenv";
 dotenv.config();
 
+const openRouterApiKey = process.env.OPENROUTER_API_KEY || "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";
+
+const getOpenRouterModel = () => new ChatOpenRouter({
+  model: "deepseek/deepseek-chat",
+  temperature: 0.7,
+  maxTokens: 2500,
+  apiKey: openRouterApiKey
+});
+
 const getGeminiModel = () => new ChatGoogleGenerativeAI({
   model: "gemini-1.5-flash",
   apiKey: process.env.GOOGLE_API_KEY
@@ -17,31 +26,24 @@ const getGroqModel = () => new ChatGroq({
   apiKey: process.env.GROQ_API_KEY
 });
 
-const getOpenRouterModel = () => new ChatOpenRouter({
-  model: "deepseek/deepseek-chat",
-  temperature: 0,
-  maxTokens: 2500,
-  apiKey: process.env.OPENROUTER_API_KEY
-});
-
 export const gemini = getGeminiModel();
 
 export const getModel = (agent) => {
+  const hasOpenRouter = Boolean(openRouterApiKey);
+  const hasGemini = Boolean(process.env.GOOGLE_API_KEY && process.env.GOOGLE_API_KEY.startsWith("AIza"));
   const hasGroq = Boolean(process.env.GROQ_API_KEY);
-  const hasGemini = Boolean(process.env.GOOGLE_API_KEY);
-  const hasOpenRouter = Boolean(process.env.OPENROUTER_API_KEY);
 
-  const defaultModel = hasGemini ? getGeminiModel() : (hasGroq ? getGroqModel() : (hasOpenRouter ? getOpenRouterModel() : getGeminiModel()));
+  const defaultModel = hasOpenRouter ? getOpenRouterModel() : (hasGemini ? getGeminiModel() : (hasGroq ? getGroqModel() : getOpenRouterModel()));
 
   switch (agent) {
     case "coding":
-      return hasOpenRouter ? getOpenRouterModel() : defaultModel;
+      return getOpenRouterModel();
     case "vision":
       return hasGemini ? getGeminiModel() : defaultModel;
     case "chat":
     case "search":
     case "image":
     default:
-      return hasGroq ? getGroqModel() : defaultModel;
+      return defaultModel;
   }
 };
