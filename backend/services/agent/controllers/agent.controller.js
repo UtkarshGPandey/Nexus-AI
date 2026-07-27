@@ -1,136 +1,64 @@
 import redis from "../../../shared/redis/redis.js";
 import { graph } from "../graph/supervisor.graph.js";
 import { addMessage } from "../utils/memory.js";
-import axios from "axios"
+import axios from "axios";
 
-export const chat =
-async(req,res,next)=>{
+export const chat = async (req, res, next) => {
+  try {
+    const { prompt, conversationId, agent } = req.body;
 
- try{
+    console.log("Chat prompt received:", prompt);
 
-  const {
+    await addMessage(conversationId, "user", prompt);
 
-   prompt,
+    try {
+      if (process.env.CHAT_SERVICE && !process.env.CHAT_SERVICE.includes("nexus-chat:")) {
+        await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
+          conversationId,
+          role: "user",
+          content: prompt
+        }).catch(err => console.warn("Save user message warning:", err.message));
+      }
+    } catch (e) {
+      console.warn("Save user message error:", e.message);
+    }
 
-   conversationId,
-
-   agent
-
-} = req.body;
-
-console.log(req.body)
-console.log(req.file)
-
-await addMessage(
- conversationId,
- "user",
- prompt
-);
-
-try {
-  if (process.env.CHAT_SERVICE && !process.env.CHAT_SERVICE.includes("nexus-chat:")) {
-    await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
+    const result = await graph.invoke({
+      prompt,
       conversationId,
-      role: "user",
-      content: prompt
-    }).catch(err => console.warn("Save user message warning:", err.message));
-  }
-} catch (e) {
-  console.warn("Save user message error:", e.message);
-}
+      userId: req.headers["x-user-id"],
+      agent,
+      file: req.file
+    });
 
-  const result =
-  await graph.invoke({
-   prompt,
-   conversationId,
-   userId: req.headers["x-user-id"],
-   agent,
-   file: req.file
-  });
+    console.log("Graph execution completed");
 
-  console.log("after res", result);
+    await addMessage(conversationId, "assistant", result.response);
 
-  await addMessage(
-    conversationId,
-    "assistant",
-    result.response
-  );
+    try {
+      if (process.env.CHAT_SERVICE && !process.env.CHAT_SERVICE.includes("nexus-chat:")) {
+        await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
+          conversationId,
+          role: "assistant",
+          content: result.response,
+          images: result.images,
+          artifacts: result.artifacts || []
+        }).catch(err => console.warn("Save assistant message warning:", err.message));
+      }
+    } catch (e) {
+      console.warn("Save assistant message error:", e.message);
+    }
 
-try {
-  if (process.env.CHAT_SERVICE && !process.env.CHAT_SERVICE.includes("nexus-chat:")) {
-    await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
-      conversationId,
-      role: "assistant",
-      content: result.response,
+    return res.json({
+      success: true,
+      answer: result.response,
       images: result.images,
       artifacts: result.artifacts || []
-    }).catch(err => console.warn("Save assistant message warning:", err.message));
+    });
+  } catch (error) {
+    next(error);
   }
-} catch (e) {
-  console.warn("Save assistant message error:", e.message);
-}
-
-
-
-
-
-
-
-  const result =
-  await graph.invoke({
-
-   prompt,
-
-   conversationId,
-
-   userId:
-   req.headers[
-    "x-user-id"
-   ],
-   agent,
-   file:req.file
-
-  });
-
-
-  console.log("after res",result)
-
-  await addMessage(
- conversationId,
- "assistant",
- result.response
-);
-await axios.post(
- `${process.env.CHAT_SERVICE}/save-message`,
- {
-  conversationId,
-  role:"assistant",
-  content:result.response,
-  images:result.images,
-  artifacts:
-  result.artifacts || []
- }
-)
-
-  return res.json({
-
- success:true,
-
- answer:
- result.response,
- images:result.images,
- artifacts:
- result.artifacts || []
-
-});
-
- }catch(error){
-
-  next(error)
-
- }
-
-}
+};
 
 import { uploadToS3 } from "../utils/uploadToS3.js";
 import crypto from "crypto";
