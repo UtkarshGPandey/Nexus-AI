@@ -1,3 +1,6 @@
+import dns from "dns";
+dns.setDefaultResultOrder("ipv4first");
+
 import Redis from "ioredis";
 import dotenv from "dotenv";
 import mongoose from "mongoose";

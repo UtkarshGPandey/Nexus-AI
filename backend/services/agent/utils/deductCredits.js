@@ -10,9 +10,9 @@ export const deductCredits = async (
 
     try {
 
-    const authUrl = (process.env.AUTH_SERVICE && !process.env.AUTH_SERVICE.includes("nexus-auth:"))
+    const authUrl = (process.env.AUTH_SERVICE && !process.env.AUTH_SERVICE.includes("localhost"))
       ? process.env.AUTH_SERVICE
-      : "https://nexus-auth-wxhe.onrender.com";
+      : (process.env.NODE_ENV === "production" ? "https://nexus-auth-wxhe.onrender.com" : "http://localhost:8001");
 
     await axios.patch(
       `${authUrl}/internal/deduct-credits`,
