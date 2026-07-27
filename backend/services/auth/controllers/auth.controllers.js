@@ -89,72 +89,49 @@ export const login = async (
       60 * 60 * 24 * 7
     );
 
+    const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER) || (process.env.FRONTEND_URL && process.env.FRONTEND_URL.includes("https"));
+
     res.cookie(
-
       "session",
-
       sessionId,
-
       {
         httpOnly: true,
-
-        secure: false,
-
-        sameSite: "lax",
-
-        maxAge:
-          1000 *
-          60 *
-          60 *
-          24 *
-          7,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+        maxAge: 1000 * 60 * 60 * 24 * 7,
       }
     );
 
     return res.json({
-
       success: true,
-
       user,
     });
 
   } catch (error) {
-
     return res
       .status(401)
       .json({
-        message:
-          error.message,
+        message: error.message,
       });
-
   }
-
 };
-
-
 
 export const logout =
   async (req, res) => {
-
     try {
-
-      const sessionId =
-        req.cookies?.session;
-
+      const sessionId = req.cookies?.session;
       if (sessionId) {
-
-        await redis.del(
-          `session:${sessionId}`
-        );
-
+        await redis.del(`session:${sessionId}`);
       }
+
+      const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER) || (process.env.FRONTEND_URL && process.env.FRONTEND_URL.includes("https"));
 
       res.clearCookie(
         "session",
         {
           httpOnly: true,
-          secure: false,
-          sameSite: "lax"
+          secure: isProduction,
+          sameSite: isProduction ? "none" : "lax"
         }
       );
 
