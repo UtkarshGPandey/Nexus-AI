@@ -11,7 +11,7 @@ services:
     env: docker
     plan: free
     dockerContext: ./backend
-    dockerfilePath: gateway/Dockerfile
+    dockerfilePath: backend/gateway/Dockerfile
     envVars:
       - key: PORT
         value: 8000
@@ -29,7 +29,7 @@ services:
       - key: BILLING_SERVICE
         value: http://nexus-billing:8004
       - key: FRONTEND_URL
-        sync: false
+        value: https://nexus-frontend.onrender.com
 
   # 2. Auth Service (Free Plan)
   - type: web
@@ -37,7 +37,7 @@ services:
     env: docker
     plan: free
     dockerContext: ./backend
-    dockerfilePath: services/auth/Dockerfile
+    dockerfilePath: backend/services/auth/Dockerfile
     envVars:
       - key: PORT
         value: 8001
@@ -57,7 +57,7 @@ services:
     env: docker
     plan: free
     dockerContext: ./backend
-    dockerfilePath: services/chat/Dockerfile
+    dockerfilePath: backend/services/chat/Dockerfile
     envVars:
       - key: PORT
         value: 8002
@@ -70,7 +70,7 @@ services:
     env: docker
     plan: free
     dockerContext: ./backend
-    dockerfilePath: services/agent/Dockerfile
+    dockerfilePath: backend/services/agent/Dockerfile
     envVars:
       - key: PORT
         value: 8003
@@ -116,7 +116,7 @@ services:
     env: docker
     plan: free
     dockerContext: ./backend
-    dockerfilePath: services/billing/Dockerfile
+    dockerfilePath: backend/services/billing/Dockerfile
     envVars:
       - key: PORT
         value: 8004
@@ -145,6 +145,6 @@ services:
       - key: VITE_FIREBASE_API_KEY
         sync: false
       - key: VITE_SERVER_URL
-        sync: false
+        value: https://nexus-gateway-mjnt.onrender.com
       - key: VITE_RAZORPAY_KEY
         sync: false
