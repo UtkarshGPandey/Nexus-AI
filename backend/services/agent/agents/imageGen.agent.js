@@ -1,10 +1,10 @@
 import axios from "axios";
 import { getModel } from "../utils/model.js";
-import { getConversationHistory } from "../utils/getConv.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
 import { getDownloadUrl } from "../utils/getDownloadUrl.js";
 import { checkAgentLimit } from "../config/agentRateLimit.js";
 import { deductCredits } from "../utils/deductCredits.js";
+import redis from "../../../shared/redis/redis.js";
 
 export const imageAgent = async (state) => {
 
@@ -13,22 +13,9 @@ export const imageAgent = async (state) => {
     await checkAgentLimit(state.userId, "image");
     await deductCredits(state.userId, "image");
 
-    let prevPrompt = "";
-    if (state.conversationId) {
-      const history = await getConversationHistory(state.conversationId);
-      for (let i = history.length - 1; i >= 1; i--) {
-        const artifacts = history[i]?.artifacts;
-        if (history[i].role === "assistant" && artifacts?.length) {
-          const promptFile = artifacts
-            .find(a => a.type === "image_meta")
-            ?.files?.find(f => f.name === "prompt.txt");
-          if (promptFile) {
-            prevPrompt = promptFile.content;
-          }
-          break;
-        }
-      }
-    }
+    const prevPrompt = state.conversationId
+      ? await redis.get(`image_ctx:${state.conversationId}`).catch(() => null)
+      : null;
 
     const contextBlock = prevPrompt
       ? `\nPrevious image was generated with this prompt: "${prevPrompt}"\nThe user wants to modify/continue from that. Create a new prompt that reflects the change.\n\n`
@@ -62,6 +49,7 @@ Return ONLY the prompt text, nothing else.
 
     return {
       ...state,
+      _imagePrompt: enhancedPrompt,
       response: `
 # 🖼️ Image Generated Successfully
 
@@ -70,16 +58,7 @@ Return ONLY the prompt text, nothing else.
 📥 [Download Image](${downloadUrl})
 
 ⏳ Link expires in 24 hours.
-`,
-      artifacts: [{
-        id: Date.now(),
-        type: "image_meta",
-        title: "Generated Image",
-        files: [
-          { name: "prompt.txt", content: enhancedPrompt },
-          { name: "url.txt", content: downloadUrl }
-        ]
-      }]
+`
     };
 
   } catch (error) {

@@ -36,6 +36,10 @@ export const chat = async (req, res, next) => {
 
     console.log("Graph execution completed");
 
+    if (result._imagePrompt) {
+      await redis.set(`image_ctx:${conversationId}`, result._imagePrompt, "EX", 86400).catch(() => {});
+    }
+
     await addMessage(conversationId, "assistant", result.response);
 
     try {
