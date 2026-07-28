@@ -20,11 +20,13 @@ await checkAgentLimit(
 );
 
     const history = await getMemory(state.conversationId);
-    const lastAssistantMsg = [...history].reverse().find(m => m.role === "assistant" && m.content?.includes("Image Generated"));
-
-    const contextBlock = lastAssistantMsg
-      ? `\nPrevious conversation context (the user is referring to this):\nUser said: "${history.filter(m => m.role === "user").pop()?.content || ""}"\nAssistant responded with an image.\n\n`
-      : "";
+    let contextBlock = "";
+    for (let i = history.length - 1; i >= 1; i--) {
+      if (history[i].role === "assistant" && history[i].content?.includes("Image Generated") && history[i-1].role === "user") {
+        contextBlock = `\nPrevious conversation context:\nUser requested: "${history[i-1].content}"\nAssistant generated an image of that.\nNow the user wants to modify/adjust it.\n\n`;
+        break;
+      }
+    }
 
     const llm =
       getModel("image");
