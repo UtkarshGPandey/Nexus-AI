@@ -1,5 +1,6 @@
 import axios from "axios";
 import { getModel } from "../utils/model.js";
+import { getConversationHistory } from "../utils/getConv.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
 import { getDownloadUrl } from "../utils/getDownloadUrl.js";
 import { checkAgentLimit } from "../config/agentRateLimit.js";
@@ -13,13 +14,25 @@ export const imageAgent = async (state) => {
     await checkAgentLimit(state.userId, "image");
     await deductCredits(state.userId, "image");
 
-    const prevPrompt = state.conversationId
+    let prevContext = "";
+
+    // 1. Try Redis (exact previous enhanced prompt)
+    const cachedPrompt = state.conversationId
       ? await redis.get(`image_ctx:${state.conversationId}`).catch(() => null)
       : null;
 
-    const contextBlock = prevPrompt
-      ? `\nPrevious image was generated with this prompt: "${prevPrompt}"\nThe user wants to modify/continue from that. Create a new prompt that reflects the change.\n\n`
-      : "";
+    if (cachedPrompt) {
+      prevContext = `\nPrevious image prompt: "${cachedPrompt}"\nModify that image based on the new request.\n\n`;
+    } else if (state.conversationId) {
+      // 2. Fallback: extract context from conversation history
+      const history = await getConversationHistory(state.conversationId);
+      for (let i = history.length - 1; i >= 1; i--) {
+        if (history[i].role === "assistant" && history[i-1].role === "user") {
+          prevContext = `\nPrevious user request: "${history[i-1].content}"\nNow modify that image based on the new request. Keep the original subject.\n\n`;
+          break;
+        }
+      }
+    }
 
     const llm = getModel("image");
 
@@ -28,7 +41,7 @@ export const imageAgent = async (state) => {
 Create a concise image generation prompt (under 300 chars) for:
 
 ${state.prompt}
-${contextBlock}
+${prevContext}
 Requirements: cinematic, realistic, high quality, sharp focus.
 
 Return ONLY the prompt text, nothing else.

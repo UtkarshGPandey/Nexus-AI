@@ -41,6 +41,9 @@ Annotation.Root({
  Annotation(),
 
  pdfContext:
+ Annotation(),
+
+ _imagePrompt:
  Annotation()
 
 });
