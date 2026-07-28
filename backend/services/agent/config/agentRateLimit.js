@@ -7,7 +7,7 @@ const LIMITS = {
   coding: 5,
   pdf: 5,
   ppt: 5,
-  image: 3,
+  image: 10,
   search: 5,
   pdf_rag: 5
 };
