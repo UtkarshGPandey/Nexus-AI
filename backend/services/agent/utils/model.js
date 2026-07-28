@@ -11,12 +11,16 @@ const groq = new ChatGroq({
   apiKey: process.env.GROQ_API_KEY
 });
 
-const gemini = new ChatGoogleGenerativeAI({
-  model: "gemini-1.5-flash",
-  temperature: 0.2,
-  maxOutputTokens: 2048,
-  apiKey: process.env.GOOGLE_API_KEY
-});
+const geminiKey = process.env.GOOGLE_API_KEY;
+const hasGemini = geminiKey && geminiKey.startsWith("AIza") && !geminiKey.includes("your_");
+const gemini = hasGemini
+  ? new ChatGoogleGenerativeAI({
+      model: "gemini-1.5-flash",
+      temperature: 0.2,
+      maxOutputTokens: 2048,
+      apiKey: geminiKey
+    })
+  : null;
 
 const openrouter = new ChatOpenRouter({
   model: "deepseek/deepseek-chat",
@@ -35,9 +39,9 @@ export const getModel = (agent) => {
     case "coding":
       return openrouter;
     case "image":
-      return gemini;
+      return gemini || groq;
     case "vision":
-      return gemini;
+      return gemini || groq;
     case "pdf":
       return groq;
     case "ppt":
