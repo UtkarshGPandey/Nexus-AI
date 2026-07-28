@@ -1,6 +1,6 @@
 import axios from "axios";
 import { getModel } from "../utils/model.js";
-import { getMemory } from "../utils/memory.js";
+import { getConversationHistory } from "../utils/getConv.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
 import { getDownloadUrl } from "../utils/getDownloadUrl.js";
 import { checkAgentLimit } from "../config/agentRateLimit.js";
@@ -19,7 +19,7 @@ await checkAgentLimit(
     "image"
 );
 
-    const history = await getMemory(state.conversationId);
+    const history = await getConversationHistory(state.conversationId);
     let contextBlock = "";
     for (let i = history.length - 1; i >= 1; i--) {
       if (history[i].role === "assistant" && history[i].content?.includes("Image Generated") && history[i-1].role === "user") {
