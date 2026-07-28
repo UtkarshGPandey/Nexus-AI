@@ -16,8 +16,6 @@ const redisUrl = rawRedisUrl.includes("redis://redis:") && !process.env.DOCKER_C
 let isConnected = false;
 const memoryStore = new Map();
 
-const ATLAS_FALLBACK = "mongodb+srv://guptavedant847_db_user:NVSaHKVKQioEjd9Z@cluster0.mqwlaxt.mongodb.net/nexusai";
-
 // Mongo Session schema for resilient multi-process session persistence when Redis is unavailable
 const sessionSchema = new mongoose.Schema(
   {
@@ -48,17 +46,14 @@ const ensureMongoConnected = async () => {
       return false;
     }
   }
-  const mongoUrl = (process.env.MONGODB_URL || ATLAS_FALLBACK).replace(/^["']|["']$/g, "").trim();
+  const rawMongoUrl = process.env.MONGODB_URL;
+  if (!rawMongoUrl) return false;
+  const mongoUrl = rawMongoUrl.replace(/^["']|["']$/g, "").trim();
   try {
     await mongoose.connect(mongoUrl, { serverSelectionTimeoutMS: 4000 });
     return true;
   } catch {
-    try {
-      await mongoose.connect(ATLAS_FALLBACK, { serverSelectionTimeoutMS: 4000 });
-      return true;
-    } catch {
-      return false;
-    }
+    return false;
   }
 };
 
