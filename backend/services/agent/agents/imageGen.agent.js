@@ -10,98 +10,59 @@ export const imageAgent = async (state) => {
 
   try {
 
-await checkAgentLimit(
-    state.userId,
-    "image"
-);
- await deductCredits(
-    state.userId,
-    "image"
-);
+    await checkAgentLimit(state.userId, "image");
+    await deductCredits(state.userId, "image");
 
-    const history = await getConversationHistory(state.conversationId);
-    let contextBlock = "";
-    for (let i = history.length - 1; i >= 1; i--) {
-      if (history[i].role === "assistant" && history[i].content?.includes("Image Generated") && history[i-1].role === "user") {
-        contextBlock = `\nPrevious conversation context:\nUser requested: "${history[i-1].content}"\nAssistant generated an image of that.\nNow the user wants to modify/adjust it.\n\n`;
-        break;
+    let prevPrompt = "";
+    if (state.conversationId) {
+      const history = await getConversationHistory(state.conversationId);
+      for (let i = history.length - 1; i >= 1; i--) {
+        const artifacts = history[i]?.artifacts;
+        if (history[i].role === "assistant" && artifacts?.length) {
+          const promptFile = artifacts
+            .find(a => a.type === "image_meta")
+            ?.files?.find(f => f.name === "prompt.txt");
+          if (promptFile) {
+            prevPrompt = promptFile.content;
+          }
+          break;
+        }
       }
     }
 
-    const llm =
-      getModel("image");
+    const contextBlock = prevPrompt
+      ? `\nPrevious image was generated with this prompt: "${prevPrompt}"\nThe user wants to modify/continue from that. Create a new prompt that reflects the change.\n\n`
+      : "";
 
-    const promptResponse =
-      await llm.invoke(`
+    const llm = getModel("image");
 
-You are an elite AI image prompt engineer.
+    const promptResponse = await llm.invoke(`
 
-Convert the user request into a highly detailed image generation prompt.
-${contextBlock}
-Requirements:
-
-- Cinematic lighting
-- Professional composition
-- Ultra realistic
-- High detail
-- Beautiful color palette
-- Sharp focus
-- 8K quality
-- Photorealistic
-- Depth of field
-- Professional photography
-- Stunning visuals
-
-Return only the image prompt.
-
-User Request:
+Create a concise image generation prompt (under 300 chars) for:
 
 ${state.prompt}
+${contextBlock}
+Requirements: cinematic, realistic, high quality, sharp focus.
+
+Return ONLY the prompt text, nothing else.
 
 `);
 
-    const enhancedPrompt =
-      promptResponse.content.trim();
+    const enhancedPrompt = promptResponse.content.trim().slice(0, 500);
 
-    const imageUrl =
-      `https://image.pollinations.ai/prompt/${encodeURIComponent(
-        enhancedPrompt
-      )}`;
+    const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(enhancedPrompt)}`;
 
-    const imageResponse =
-      await axios.get(
-        imageUrl,
-        {
-          responseType:
-            "arraybuffer"
-        }
-      );
+    const imageResponse = await axios.get(imageUrl, { responseType: "arraybuffer", timeout: 120000 });
 
-    const imageBuffer =
-      Buffer.from(
-        imageResponse.data
-      );
+    const imageBuffer = Buffer.from(imageResponse.data);
+    const fileName = `image-${Date.now()}.png`;
 
-    const fileName =
-      `image-${Date.now()}.png`;
-
-    await uploadToS3(
-      imageBuffer,
-      fileName,
-      "image/png"
-    );
-
-    const downloadUrl =
-      await getDownloadUrl(
-        fileName,
-        24*60*60
-      );
+    await uploadToS3(imageBuffer, fileName, "image/png");
+    const downloadUrl = await getDownloadUrl(fileName, 24*60*60);
 
     return {
-
       ...state,
-
-     response: `
+      response: `
 # 🖼️ Image Generated Successfully
 
 ![Generated Image](${downloadUrl})
@@ -109,8 +70,16 @@ ${state.prompt}
 📥 [Download Image](${downloadUrl})
 
 ⏳ Link expires in 24 hours.
-`
-
+`,
+      artifacts: [{
+        id: Date.now(),
+        type: "image_meta",
+        title: "Generated Image",
+        files: [
+          { name: "prompt.txt", content: enhancedPrompt },
+          { name: "url.txt", content: downloadUrl }
+        ]
+      }]
     };
 
   } catch (error) {
