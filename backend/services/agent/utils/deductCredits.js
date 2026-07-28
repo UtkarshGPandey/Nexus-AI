@@ -5,9 +5,7 @@ export const deductCredits = async (
 
     userId,
 
-    agent,
-
-    options = {}
+    agent
 
 ) => {
 
@@ -17,26 +15,14 @@ export const deductCredits = async (
 
     if (!userId || userId === "guest_user") return;
 
-    const headers = {
-      "x-internal-key": process.env.INTERNAL_API_KEY
-    };
-
-    if (options.email) {
-      headers["x-user-email"] = options.email;
-    }
-    if (options.sessionId) {
-      headers["x-session-id"] = options.sessionId;
-    }
-
-    await axios.patch(
-      `${authUrl}/internal/deduct-credits`,
+    await axios.post(
+      `${authUrl}/deduct-credits`,
       {
         userId,
         agent
       },
       {
-        timeout: 12000,
-        headers
+        timeout: 12000
       }
     );
 

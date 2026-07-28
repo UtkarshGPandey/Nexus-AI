@@ -8,7 +8,7 @@ import { deductCredits } from "../utils/deductCredits.js";
 export const chatAgent = async (state) => {
   try {
     await checkAgentLimit(state.userId, "chat");
-    await deductCredits(state.userId, "chat", { email: state.userEmail, sessionId: state.sessionId });
+    await deductCredits(state.userId, "chat");
 
     const llm = getModel("chat");
     const history = await getMemory(state.conversationId);

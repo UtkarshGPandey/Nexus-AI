@@ -15,8 +15,7 @@ await checkAgentLimit(
   );
  await deductCredits(
     state.userId,
-    "pdf",
-    { email: state.userEmail, sessionId: state.sessionId }
+    "pdf"
 );
     const llm =
       getModel("pdf");

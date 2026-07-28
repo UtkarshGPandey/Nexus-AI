@@ -1,102 +1,31 @@
-import { getModel } from "../utils/model.js";
+export const routerNode = async (state) => {
 
-export const routerNode =
-async(state)=>{
-
-
-if (
-
-    state.agent &&
-
-    state.agent !== "auto"
-
-) {
-
-    return {
-
-        ...state,
-
-        agent: state.agent
-
-    };
-
-}
-
-
-if(state.file){
-
-    if(
-
-        state.file.mimetype.startsWith("image/")
-
-    ){
-
-        return{
-
-            ...state,
-
-            agent:"vision"
-
-        };
-
-    }
-
-}
-
-if(state.file){
-
-    if(state.file.mimetype==="application/pdf"){
-
-        return{
-
-            ...state,
-
-            agent:"pdf_rag"
-
-        };
-
-    }
-
-}
-
-
-  let chosenAgent = "chat";
-  try {
-    const llm = getModel("router");
-    const result = await llm.invoke(`
-You are an agent router.
-
-Available agents:
-- chat
-- search
-- coding
-- pdf
-- ppt
-- image 
-
-Rules:
-chat: General conversation, explanations, learning, questions.
-search: Current events, latest information, news, internet lookup.
-coding: Generate code, debug code, build projects, architecture.
-pdf: Questions about generating PDFs.
-ppt: Questions about generating PPTs.
-
-Return ONLY one word: chat, search, coding, pdf, ppt, image.
-
-User Query:
-${state.prompt}
-`);
-    const parsed = result?.content?.trim()?.toLowerCase();
-    if (parsed && ["chat", "search", "coding", "pdf", "ppt", "image"].includes(parsed)) {
-      chosenAgent = parsed;
-    }
-  } catch (err) {
-    console.warn("Router LLM warning, defaulting to chat:", err.message);
+  if (state.agent && state.agent !== "auto") {
+    return { ...state, agent: state.agent };
   }
 
-  return {
-    ...state,
-    agent: chosenAgent
-  };
+  if (state.file) {
+    if (state.file.mimetype.startsWith("image/")) {
+      return { ...state, agent: "vision" };
+    }
+    if (state.file.mimetype === "application/pdf") {
+      return { ...state, agent: "pdf_rag" };
+    }
+  }
+
+  const prompt = state.prompt?.toLowerCase() || "";
+  const imageKeywords = ["generate image", "create image", "make an image", "draw", "generate a picture", "create a picture", "generate a photo", "create a photo", "generate a logo", "create an image"];
+  const searchKeywords = ["search for", "look up", "find information", "what is the latest", "current news", "google", "who is", "latest", "news about", "search the web", "tell me about recent"];
+  const codingKeywords = ["write code", "create a website", "build an app", "develop a", "programming", "code a", "generate code", "create a project", "build a", "make a website", "create a landing page", "build a landing page"];
+  const pdfKeywords = ["generate pdf", "create pdf", "make a pdf", "pdf about", "document about"];
+  const pptKeywords = ["generate ppt", "create presentation", "make a presentation", "create ppt", "make a ppt", "presentation about", "powerpoint", "slides about"];
+
+  if (imageKeywords.some(k => prompt.includes(k))) return { ...state, agent: "image" };
+  if (searchKeywords.some(k => prompt.includes(k))) return { ...state, agent: "search" };
+  if (codingKeywords.some(k => prompt.includes(k))) return { ...state, agent: "coding" };
+  if (pdfKeywords.some(k => prompt.includes(k))) return { ...state, agent: "pdf" };
+  if (pptKeywords.some(k => prompt.includes(k))) return { ...state, agent: "ppt" };
+
+  return { ...state, agent: "chat" };
 
 };

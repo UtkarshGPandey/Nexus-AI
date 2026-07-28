@@ -41,7 +41,7 @@ export default function BillingDrawer({
 
       const {data}=await api.post(
 
-            "/api/billing/verify-payment",
+            "/api/billing/verify",
 
             response
 

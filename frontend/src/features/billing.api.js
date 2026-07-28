@@ -5,7 +5,7 @@ export const createOrder = async (plan) => {
 
     const { data } = await api.post(
 
-        "/api/billing/create-order",
+        "/api/billing/create",
 
         { plan }
 

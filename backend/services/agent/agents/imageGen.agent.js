@@ -1,6 +1,6 @@
 import axios from "axios";
 import { getModel } from "../utils/model.js";
-
+import { getMemory } from "../utils/memory.js";
 import { uploadToS3 } from "../utils/uploadToS3.js";
 import { getDownloadUrl } from "../utils/getDownloadUrl.js";
 import { checkAgentLimit } from "../config/agentRateLimit.js";
@@ -13,13 +13,18 @@ export const imageAgent = async (state) => {
 await checkAgentLimit(
     state.userId,
     "image"
-  );
+);
  await deductCredits(
     state.userId,
-    "image",
-    { email: state.userEmail, sessionId: state.sessionId }
+    "image"
 );
 
+    const history = await getMemory(state.conversationId);
+    const lastAssistantMsg = [...history].reverse().find(m => m.role === "assistant" && m.content?.includes("Image Generated"));
+
+    const contextBlock = lastAssistantMsg
+      ? `\nPrevious conversation context (the user is referring to this):\nUser said: "${history.filter(m => m.role === "user").pop()?.content || ""}"\nAssistant responded with an image.\n\n`
+      : "";
 
     const llm =
       getModel("image");
@@ -30,7 +35,7 @@ await checkAgentLimit(
 You are an elite AI image prompt engineer.
 
 Convert the user request into a highly detailed image generation prompt.
-
+${contextBlock}
 Requirements:
 
 - Cinematic lighting

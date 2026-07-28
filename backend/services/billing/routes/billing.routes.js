@@ -3,13 +3,7 @@ import { createOrder, verifyPayment } from "../controllers/billing.controller.js
 
 const router = express.Router();
 
-router.post(
-    "/create-order",
-    createOrder
-);
-router.post(
-    "/verify-payment",
-    verifyPayment
-);
+router.post("/create", createOrder);
+router.post("/verify", verifyPayment);
 
 export default router;

@@ -162,17 +162,12 @@ export const verifyPayment = async (req, res) => {
 
         const authUrl = resolveServiceUrl(process.env.AUTH_SERVICE, "https://nexus-auth-wxhe.onrender.com", "http://localhost:8001");
 
-        await axios.patch(
-          `${authUrl}/internal/update-plan`,
+        await axios.post(
+          `${authUrl}/update-plan`,
           {
             userId: payment.userId,
             plan: payment.plan,
             credits: payment.credits
-          },
-          {
-            headers: {
-              "x-internal-key": process.env.INTERNAL_API_KEY
-            }
           }
         );
 
