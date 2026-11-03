@@ -1,5 +1,5 @@
 <p align="center">
-  <h1 align="center">🧠 NexusAI</h1>
+  <h1 align="center"> NexusAI</h1>
   <p align="center">
     <em>A Distributed Multi-Agent AI Platform with Microservices Orchestration</em>
   </p>
